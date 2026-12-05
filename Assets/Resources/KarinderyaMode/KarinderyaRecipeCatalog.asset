@@ -1,0 +1,175 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f28cef2fbdfcb6a4dbf35442d9b9e30d, type: 3}
+  m_Name: KarinderyaRecipeCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::CookingSystem.KarinderyaMode.KarinderyaRecipeCatalog
+  recipes:
+  - recipeId: karinderya_almusal_sinangag
+    dishName: Sinangag
+    englishHint: Garlic Fried Rice
+    shift: 0
+    requiredCookware: 0
+    cookMethod: 0
+    requiresChop: 1
+    requiresMix: 1
+    usesRiceCookerStation: 0
+    requiresCookedKaninBase: 1
+    requiredIngredients: 0000000007000000i
+    cookDurationSeconds: 4.5
+    baseServePoints: 160
+    dishAccentColor: {r: 0.96, g: 0.82, b: 0.36, a: 1}
+    dishIcon: {fileID: 3188090310221262409, guid: a6c1d90bd52304440b0f722560eca495, type: 3}
+    platedDishSprite: {fileID: 3422151193341433143, guid: a6c1d90bd52304440b0f722560eca495, type: 3}
+  - recipeId: karinderya_almusal_sarciadong_itlog
+    dishName: Sarciadong Itlog
+    englishHint: Tomato Egg Stew
+    shift: 0
+    requiredCookware: 0
+    cookMethod: 1
+    requiresChop: 1
+    requiresMix: 1
+    usesRiceCookerStation: 0
+    requiresCookedKaninBase: 0
+    requiredIngredients: 030000000200000001000000i
+    cookDurationSeconds: 4.8
+    baseServePoints: 180
+    dishAccentColor: {r: 0.94, g: 0.44, b: 0.26, a: 1}
+    dishIcon: {fileID: 2670086223224407723, guid: a6c1d90bd52304440b0f722560eca495, type: 3}
+    platedDishSprite: {fileID: -6485164564523156045, guid: a6c1d90bd52304440b0f722560eca495, type: 3}
+  - recipeId: karinderya_almusal_longganisa
+    dishName: Longganisa
+    englishHint: Filipino Sweet Garlic Sausage
+    shift: 0
+    requiredCookware: 0
+    cookMethod: 2
+    requiresChop: 1
+    requiresMix: 0
+    usesRiceCookerStation: 0
+    requiresCookedKaninBase: 0
+    requiredIngredients: 060000000000000008000000i
+    cookDurationSeconds: 5
+    baseServePoints: 200
+    dishAccentColor: {r: 0.78, g: 0.26, b: 0.22, a: 1}
+    dishIcon: {fileID: 812124714747949284, guid: a6c1d90bd52304440b0f722560eca495, type: 3}
+    platedDishSprite: {fileID: -634798583145360525, guid: a6c1d90bd52304440b0f722560eca495, type: 3}
+  - recipeId: karinderya_tanghalian_kanin
+    dishName: Kanin
+    englishHint: Steamed White Rice
+    shift: 1
+    requiredCookware: 2
+    cookMethod: 1
+    requiresChop: 0
+    requiresMix: 0
+    usesRiceCookerStation: 1
+    requiresCookedKaninBase: 0
+    requiredIngredients: 09000000i
+    cookDurationSeconds: 8
+    baseServePoints: 120
+    dishAccentColor: {r: 0.95, g: 0.94, b: 0.88, a: 1}
+    dishIcon: {fileID: 5413179041697839247, guid: 2a39e90ce99594e469af9db93aa035d2, type: 3}
+    platedDishSprite: {fileID: -3027245281781445644, guid: 2a39e90ce99594e469af9db93aa035d2, type: 3}
+  - recipeId: karinderya_tanghalian_pancit_guisado
+    dishName: Pancit Guisado
+    englishHint: Stir-Fried Bihon Noodles
+    shift: 1
+    requiredCookware: 0
+    cookMethod: 0
+    requiresChop: 1
+    requiresMix: 1
+    usesRiceCookerStation: 0
+    requiresCookedKaninBase: 0
+    requiredIngredients: 0d000000040000000e00000007000000i
+    cookDurationSeconds: 5.2
+    baseServePoints: 220
+    dishAccentColor: {r: 0.9, g: 0.68, b: 0.3, a: 1}
+    dishIcon: {fileID: 7409222684757320279, guid: 2a39e90ce99594e469af9db93aa035d2, type: 3}
+    platedDishSprite: {fileID: 8558778339611217774, guid: 2a39e90ce99594e469af9db93aa035d2, type: 3}
+  - recipeId: karinderya_tanghalian_lumpiang_shanghai
+    dishName: Lumpiang Shanghai
+    englishHint: Crispy Pork Spring Rolls
+    shift: 1
+    requiredCookware: 0
+    cookMethod: 2
+    requiresChop: 1
+    requiresMix: 1
+    usesRiceCookerStation: 0
+    requiresCookedKaninBase: 0
+    requiredIngredients: 050000000f0000000100000010000000i
+    cookDurationSeconds: 5.2
+    baseServePoints: 240
+    dishAccentColor: {r: 0.86, g: 0.56, b: 0.22, a: 1}
+    dishIcon: {fileID: 5886057741306943627, guid: 2a39e90ce99594e469af9db93aa035d2, type: 3}
+    platedDishSprite: {fileID: -2113116195120755626, guid: 2a39e90ce99594e469af9db93aa035d2, type: 3}
+  - recipeId: karinderya_hapunan_kanin
+    dishName: Kanin
+    englishHint: Steamed White Rice
+    shift: 2
+    requiredCookware: 2
+    cookMethod: 1
+    requiresChop: 0
+    requiresMix: 0
+    usesRiceCookerStation: 1
+    requiresCookedKaninBase: 0
+    requiredIngredients: 09000000i
+    cookDurationSeconds: 8
+    baseServePoints: 120
+    dishAccentColor: {r: 0.95, g: 0.94, b: 0.88, a: 1}
+    dishIcon: {fileID: -8473174894547031183, guid: c0fb3fd6419a8f447b27321eb7313f1c, type: 3}
+    platedDishSprite: {fileID: 1392670452482455628, guid: c0fb3fd6419a8f447b27321eb7313f1c, type: 3}
+  - recipeId: karinderya_hapunan_adobo
+    dishName: Adobo
+    englishHint: Soy-Vinegar Braised Pork
+    shift: 2
+    requiredCookware: 1
+    cookMethod: 1
+    requiresChop: 1
+    requiresMix: 1
+    usesRiceCookerStation: 0
+    requiresCookedKaninBase: 0
+    requiredIngredients: 05000000070000000800000000000000i
+    cookDurationSeconds: 5.5
+    baseServePoints: 250
+    dishAccentColor: {r: 0.54, g: 0.3, b: 0.2, a: 1}
+    dishIcon: {fileID: -4210200708903275604, guid: c0fb3fd6419a8f447b27321eb7313f1c, type: 3}
+    platedDishSprite: {fileID: 1085289454292800438, guid: c0fb3fd6419a8f447b27321eb7313f1c, type: 3}
+  - recipeId: karinderya_hapunan_bicol_express
+    dishName: Bicol Express
+    englishHint: Spicy Coconut Pork Stew
+    shift: 2
+    requiredCookware: 0
+    cookMethod: 1
+    requiresChop: 1
+    requiresMix: 1
+    usesRiceCookerStation: 0
+    requiresCookedKaninBase: 0
+    requiredIngredients: 050000000a0000000b00000000000000i
+    cookDurationSeconds: 5.4
+    baseServePoints: 265
+    dishAccentColor: {r: 0.92, g: 0.72, b: 0.44, a: 1}
+    dishIcon: {fileID: 396057709314313529, guid: c0fb3fd6419a8f447b27321eb7313f1c, type: 3}
+    platedDishSprite: {fileID: -6537383549642102453, guid: c0fb3fd6419a8f447b27321eb7313f1c, type: 3}
+  - recipeId: karinderya_hapunan_sinigang
+    dishName: Sinigang
+    englishHint: Sour Tamarind Pork Soup
+    shift: 2
+    requiredCookware: 1
+    cookMethod: 1
+    requiresChop: 1
+    requiresMix: 0
+    usesRiceCookerStation: 0
+    requiresCookedKaninBase: 0
+    requiredIngredients: 050000000c000000020000000e000000i
+    cookDurationSeconds: 5.5
+    baseServePoints: 260
+    dishAccentColor: {r: 0.84, g: 0.46, b: 0.3, a: 1}
+    dishIcon: {fileID: 9081231179334780694, guid: c0fb3fd6419a8f447b27321eb7313f1c, type: 3}
+    platedDishSprite: {fileID: 7771930007958286373, guid: c0fb3fd6419a8f447b27321eb7313f1c, type: 3}

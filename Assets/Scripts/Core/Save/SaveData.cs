@@ -12,7 +12,7 @@ namespace CookingSystem
     [Serializable]
     public class SaveData
     {
-        public const int LatestVersion = 2;
+        public const int LatestVersion = 4;
 
         // --- Meta ---
         public int version = LatestVersion;
@@ -27,6 +27,26 @@ namespace CookingSystem
         public bool endlessModeUnlocked;
         public int endlessHighScore;
         public int endlessBestServed;
+
+        // --- Time-of-Day Progression (Breakfast -> Lunch -> Dinner + Sequential Dish Prep) ---
+        public bool breakfastServingCompleted;
+        public bool lunchServingCompleted;
+        public bool dinnerServingCompleted;
+        public bool completedGuidedTutorial;
+        public List<string> completedPrepDishIds = new List<string>();
+
+        // --- Two-Phase Karinderya Star Ratings (0..3 per shift -> 1 SP per Star) ---
+        public int almusalBestStars;
+        public int tanghalianBestStars;
+        public int hapunanBestStars;
+
+        // --- Two-Phase Karinderya Upgrade Shop Unlocks (3 Kitchen + 3 Serving) ---
+        public bool upgFastRiceCooker;
+        public bool upgFastDishwashing;
+        public bool upgWidePrepSweetSpot;
+        public bool upgPatienceBuffer;
+        public bool upgFastDrinkPour;
+        public bool upgExtraTrayCapacity;
 
         // --- Carinderia Kitchen Upgrades (Ranks 0..3) ---
         public int prepMasteryLevel;
@@ -65,10 +85,17 @@ namespace CookingSystem
         {
             unlockedRecipes ??= new List<string>();
             completedLessons ??= new List<string>();
+            completedPrepDishIds ??= new List<string>();
+            if (dinnerServingCompleted) lunchServingCompleted = true;
+            if (lunchServingCompleted) breakfastServingCompleted = true;
+            if (dinnerServingCompleted) endlessModeUnlocked = true;
             if (currentDay < 1) currentDay = 1;
             if (currentDay > 3) currentDay = 3;
             if (highestDayCleared < 0) highestDayCleared = 0;
             if (skillPoints < 0) skillPoints = 0;
+            almusalBestStars = Math.Clamp(almusalBestStars, 0, 3);
+            tanghalianBestStars = Math.Clamp(tanghalianBestStars, 0, 3);
+            hapunanBestStars = Math.Clamp(hapunanBestStars, 0, 3);
             // In the 3-Day Demo shop, upgrades are instant full-bonus unlocks (0 = locked, 1 = unlocked)
             prepMasteryLevel = prepMasteryLevel > 0 ? 1 : 0;
             fastBurnerLevel = fastBurnerLevel > 0 ? 1 : 0;

@@ -1,0 +1,134 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce12ad05c80c56542b61b61cd1d832ff, type: 3}
+  m_Name: FilipinoIngredientCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::CookingSystem.KarinderyaMode.FilipinoIngredientCatalog
+  ingredients:
+  - id: 0
+    filipinoName: Bawang
+    helperSubtitle: Garlic
+    categoryLabel: Pampalasa
+    excludeFromPrepBoard: 0
+    badgeColor: {r: 0.95, g: 0.88, b: 0.72, a: 1}
+    icon: {fileID: 6937817954938267909, guid: 5953decb150824d4db6062847f285f76, type: 3}
+  - id: 1
+    filipinoName: Sibuyas
+    helperSubtitle: Onion
+    categoryLabel: Pampalasa
+    excludeFromPrepBoard: 0
+    badgeColor: {r: 0.76, g: 0.5, b: 0.84, a: 1}
+    icon: {fileID: -8833373221636009170, guid: d737b44babd740f418c219560a3053fe, type: 3}
+  - id: 2
+    filipinoName: Kamatis
+    helperSubtitle: Tomato
+    categoryLabel: Gulay
+    excludeFromPrepBoard: 0
+    badgeColor: {r: 0.92, g: 0.34, b: 0.28, a: 1}
+    icon: {fileID: -6541338739748764203, guid: d737b44babd740f418c219560a3053fe, type: 3}
+  - id: 3
+    filipinoName: Itlog
+    helperSubtitle: Egg
+    categoryLabel: Protina
+    excludeFromPrepBoard: 0
+    badgeColor: {r: 0.98, g: 0.84, b: 0.42, a: 1}
+    icon: {fileID: -5072873741084838983, guid: b4a70abb3e9b6594e93140254d9be6a7, type: 3}
+  - id: 4
+    filipinoName: Manok
+    helperSubtitle: Chicken
+    categoryLabel: Karne
+    excludeFromPrepBoard: 0
+    badgeColor: {r: 0.92, g: 0.68, b: 0.48, a: 1}
+    icon: {fileID: 5390901975850214552, guid: b4a70abb3e9b6594e93140254d9be6a7, type: 3}
+  - id: 5
+    filipinoName: Baboy
+    helperSubtitle: Pork
+    categoryLabel: Karne
+    excludeFromPrepBoard: 0
+    badgeColor: {r: 0.88, g: 0.42, b: 0.44, a: 1}
+    icon: {fileID: -3242093139482222334, guid: b4a70abb3e9b6594e93140254d9be6a7, type: 3}
+  - id: 6
+    filipinoName: Longganisa
+    helperSubtitle: Filipino Sausage
+    categoryLabel: Karne
+    excludeFromPrepBoard: 0
+    badgeColor: {r: 0.78, g: 0.28, b: 0.22, a: 1}
+    icon: {fileID: 1973316025742371249, guid: dad303e3cd952e245bf0e79d2a6ba726, type: 3}
+  - id: 7
+    filipinoName: Toyo
+    helperSubtitle: Soy Sauce
+    categoryLabel: Timpla
+    excludeFromPrepBoard: 0
+    badgeColor: {r: 0.36, g: 0.24, b: 0.18, a: 1}
+    icon: {fileID: -1741715308144572156, guid: 917ca9a633f1b1942aac3c7cc505a73f, type: 3}
+  - id: 8
+    filipinoName: Suka
+    helperSubtitle: Vinegar
+    categoryLabel: Timpla
+    excludeFromPrepBoard: 0
+    badgeColor: {r: 0.86, g: 0.88, b: 0.74, a: 1}
+    icon: {fileID: 98545120086002734, guid: 917ca9a633f1b1942aac3c7cc505a73f, type: 3}
+  - id: 9
+    filipinoName: Bigas
+    helperSubtitle: Rice (Rice Cooker)
+    categoryLabel: Kanin
+    excludeFromPrepBoard: 1
+    badgeColor: {r: 0.96, g: 0.95, b: 0.9, a: 1}
+    icon: {fileID: 724064716036960351, guid: dad303e3cd952e245bf0e79d2a6ba726, type: 3}
+  - id: 10
+    filipinoName: Gata
+    helperSubtitle: Coconut Milk
+    categoryLabel: Sabaw
+    excludeFromPrepBoard: 0
+    badgeColor: {r: 0.94, g: 0.92, b: 0.84, a: 1}
+    icon: {fileID: 6863491042052616302, guid: 917ca9a633f1b1942aac3c7cc505a73f, type: 3}
+  - id: 11
+    filipinoName: Sili
+    helperSubtitle: Chili Pepper
+    categoryLabel: Gulay
+    excludeFromPrepBoard: 0
+    badgeColor: {r: 0.88, g: 0.24, b: 0.2, a: 1}
+    icon: {fileID: 4040470912783061725, guid: b4a70abb3e9b6594e93140254d9be6a7, type: 3}
+  - id: 12
+    filipinoName: Sampalok
+    helperSubtitle: Tamarind
+    categoryLabel: Paasim
+    excludeFromPrepBoard: 0
+    badgeColor: {r: 0.64, g: 0.4, b: 0.22, a: 1}
+    icon: {fileID: -4347935319463229500, guid: 917ca9a633f1b1942aac3c7cc505a73f, type: 3}
+  - id: 13
+    filipinoName: Bihon
+    helperSubtitle: Rice Noodles
+    categoryLabel: Pansit
+    excludeFromPrepBoard: 0
+    badgeColor: {r: 0.96, g: 0.86, b: 0.58, a: 1}
+    icon: {fileID: -739609383777387439, guid: dad303e3cd952e245bf0e79d2a6ba726, type: 3}
+  - id: 14
+    filipinoName: Repolyo
+    helperSubtitle: Cabbage
+    categoryLabel: Gulay
+    excludeFromPrepBoard: 0
+    badgeColor: {r: 0.46, g: 0.82, b: 0.48, a: 1}
+    icon: {fileID: 8103432736697013933, guid: d737b44babd740f418c219560a3053fe, type: 3}
+  - id: 15
+    filipinoName: Karot
+    helperSubtitle: Carrots
+    categoryLabel: Gulay
+    excludeFromPrepBoard: 0
+    badgeColor: {r: 0.96, g: 0.54, b: 0.2, a: 1}
+    icon: {fileID: -5379491858304833066, guid: d737b44babd740f418c219560a3053fe, type: 3}
+  - id: 16
+    filipinoName: Balot ng Lumpia
+    helperSubtitle: Lumpia Wrapper
+    categoryLabel: Pambalot
+    excludeFromPrepBoard: 0
+    badgeColor: {r: 0.92, g: 0.82, b: 0.62, a: 1}
+    icon: {fileID: -6837037498679787294, guid: dad303e3cd952e245bf0e79d2a6ba726, type: 3}

@@ -247,7 +247,161 @@ namespace CookingSystem
             }
         };
 
+        private static readonly List<RecipeDefinition> ShiftBreakfastRecipes = new List<RecipeDefinition>
+        {
+            new RecipeDefinition
+            {
+                recipeId = "shift_breakfast_fried_rice",
+                displayName = "Fried Rice",
+                requiredCookware = CookwareType.Pan,
+                requiredIngredients = new List<IngredientType> { IngredientType.Tomato, IngredientType.Cheese },
+                basePoints = 160,
+                minUnlockDay = 1,
+                placeholderColor = new Color(0.95f, 0.80f, 0.36f, 1f)
+            },
+            new RecipeDefinition
+            {
+                recipeId = "shift_breakfast_sarciadong_itlog",
+                displayName = "Sarciadong Itlog",
+                requiredCookware = CookwareType.Pot,
+                requiredIngredients = new List<IngredientType> { IngredientType.Tomato, IngredientType.Tomato },
+                basePoints = 150,
+                minUnlockDay = 1,
+                placeholderColor = new Color(0.92f, 0.44f, 0.28f, 1f)
+            },
+            new RecipeDefinition
+            {
+                recipeId = "shift_breakfast_longganisa",
+                displayName = "Longganisa",
+                requiredCookware = CookwareType.Pan,
+                requiredIngredients = new List<IngredientType> { IngredientType.Meat, IngredientType.Tomato },
+                basePoints = 200,
+                minUnlockDay = 1,
+                placeholderColor = new Color(0.76f, 0.28f, 0.22f, 1f)
+            }
+        };
+
+        private static readonly List<RecipeDefinition> ShiftLunchRecipes = new List<RecipeDefinition>
+        {
+            new RecipeDefinition
+            {
+                recipeId = "shift_lunch_rice",
+                displayName = "Steamed Rice",
+                requiredCookware = CookwareType.Pot,
+                requiredIngredients = new List<IngredientType> { IngredientType.Potato, IngredientType.Garlic },
+                basePoints = 150,
+                minUnlockDay = 2,
+                placeholderColor = new Color(0.95f, 0.93f, 0.86f, 1f)
+            },
+            new RecipeDefinition
+            {
+                recipeId = "shift_lunch_pancit_guisado",
+                displayName = "Pancit Guisado",
+                requiredCookware = CookwareType.Pan,
+                requiredIngredients = new List<IngredientType> { IngredientType.Garlic, IngredientType.Onion, IngredientType.Herbs },
+                basePoints = 210,
+                minUnlockDay = 2,
+                placeholderColor = new Color(0.88f, 0.68f, 0.32f, 1f)
+            },
+            new RecipeDefinition
+            {
+                recipeId = "shift_lunch_lumpia",
+                displayName = "Lumpia",
+                requiredCookware = CookwareType.Pan,
+                requiredIngredients = new List<IngredientType> { IngredientType.Meat, IngredientType.Onion, IngredientType.Garlic },
+                basePoints = 240,
+                minUnlockDay = 2,
+                placeholderColor = new Color(0.84f, 0.56f, 0.24f, 1f)
+            }
+        };
+
+        private static readonly List<RecipeDefinition> ShiftDinnerRecipes = new List<RecipeDefinition>
+        {
+            new RecipeDefinition
+            {
+                recipeId = "shift_dinner_rice",
+                displayName = "Steamed Rice",
+                requiredCookware = CookwareType.Pot,
+                requiredIngredients = new List<IngredientType> { IngredientType.Potato, IngredientType.Garlic },
+                basePoints = 150,
+                minUnlockDay = 3,
+                placeholderColor = new Color(0.95f, 0.93f, 0.86f, 1f)
+            },
+            new RecipeDefinition
+            {
+                recipeId = "shift_dinner_adobo",
+                displayName = "Pork Adobo",
+                requiredCookware = CookwareType.Pot,
+                requiredIngredients = new List<IngredientType> { IngredientType.Pork, IngredientType.Garlic, IngredientType.Onion },
+                basePoints = 260,
+                minUnlockDay = 3,
+                placeholderColor = new Color(0.54f, 0.30f, 0.20f, 1f)
+            },
+            new RecipeDefinition
+            {
+                recipeId = "shift_dinner_bicol_express",
+                displayName = "Bicol Express",
+                requiredCookware = CookwareType.Pan,
+                requiredIngredients = new List<IngredientType> { IngredientType.Pork, IngredientType.BellPepper, IngredientType.Onion },
+                basePoints = 280,
+                minUnlockDay = 3,
+                placeholderColor = new Color(0.90f, 0.72f, 0.48f, 1f)
+            },
+            new RecipeDefinition
+            {
+                recipeId = "shift_dinner_sinigang_soup",
+                displayName = "Sinigang Soup",
+                requiredCookware = CookwareType.Pot,
+                requiredIngredients = new List<IngredientType> { IngredientType.Pork, IngredientType.Tomato, IngredientType.Cabbage },
+                basePoints = 275,
+                minUnlockDay = 3,
+                placeholderColor = new Color(0.84f, 0.44f, 0.30f, 1f)
+            }
+        };
+
+        /// <summary>
+        /// When set by GameProgressionManager / LevelGameManager during a TimeOfDay shift,
+        /// scopes recipe matching, cookware recommendations, and drink display names to that shift's 4 prepared items.
+        /// Null during Endless Mode or legacy direct play.
+        /// </summary>
+        public static TimeOfDay? ActiveTimeOfDayShift { get; set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetShiftFilter()
+        {
+            ActiveTimeOfDayShift = null;
+        }
+
         public static IReadOnlyList<RecipeDefinition> Recipes => AllRecipes;
+
+        public static IReadOnlyList<RecipeDefinition> GetRecipesForShift(TimeOfDay shift)
+        {
+            return shift switch
+            {
+                TimeOfDay.Breakfast => ShiftBreakfastRecipes,
+                TimeOfDay.Lunch => ShiftLunchRecipes,
+                TimeOfDay.Dinner => ShiftDinnerRecipes,
+                _ => AllRecipes
+            };
+        }
+
+        public static RecipeDefinition GetRandomRecipeForShift(TimeOfDay shift)
+        {
+            IReadOnlyList<RecipeDefinition> pool = GetRecipesForShift(shift);
+            if (pool == null || pool.Count == 0) return AllRecipes[0];
+            return pool[UnityEngine.Random.Range(0, pool.Count)];
+        }
+
+        public static RecipeDefinition GetTutorialRecipeForShift(TimeOfDay shift)
+        {
+            return shift switch
+            {
+                TimeOfDay.Breakfast => GetById("shift_breakfast_sarciadong_itlog") ?? ShiftBreakfastRecipes[0],
+                TimeOfDay.Lunch => ShiftLunchRecipes[0],
+                TimeOfDay.Dinner => ShiftDinnerRecipes[0],
+                _ => GetById("sinigang_kamatis") ?? AllRecipes[0]
+            };
+        }
 
         public static RecipeDefinition GetRandomRecipe()
         {
@@ -286,11 +440,28 @@ namespace CookingSystem
         public static RecipeDefinition GetById(string recipeId)
         {
             if (string.IsNullOrEmpty(recipeId)) return null;
+            for (int i = 0; i < ShiftBreakfastRecipes.Count; i++)
+            {
+                if (ShiftBreakfastRecipes[i].recipeId == recipeId) return ShiftBreakfastRecipes[i];
+            }
+            for (int i = 0; i < ShiftLunchRecipes.Count; i++)
+            {
+                if (ShiftLunchRecipes[i].recipeId == recipeId) return ShiftLunchRecipes[i];
+            }
+            for (int i = 0; i < ShiftDinnerRecipes.Count; i++)
+            {
+                if (ShiftDinnerRecipes[i].recipeId == recipeId) return ShiftDinnerRecipes[i];
+            }
             for (int i = 0; i < AllRecipes.Count; i++)
             {
                 if (AllRecipes[i].recipeId == recipeId) return AllRecipes[i];
             }
             return null;
+        }
+
+        private static IReadOnlyList<RecipeDefinition> GetActiveMatchingPool()
+        {
+            return ActiveTimeOfDayShift.HasValue ? GetRecipesForShift(ActiveTimeOfDayShift.Value) : AllRecipes;
         }
 
         /// <summary>
@@ -307,8 +478,9 @@ namespace CookingSystem
 
             RecipeDefinition bestPartial = null;
             float bestScore = -1f;
+            IReadOnlyList<RecipeDefinition> pool = GetActiveMatchingPool();
 
-            foreach (RecipeDefinition recipe in AllRecipes)
+            foreach (RecipeDefinition recipe in pool)
             {
                 bool exactIngredients = AreSameMultiset(ingredients, recipe.requiredIngredients);
                 if (exactIngredients && recipe.requiredCookware == cookware)
@@ -377,13 +549,14 @@ namespace CookingSystem
             // Pick best overlap recipe across Pot/Pan
             RecipeDefinition bestOverlapRecipe = null;
             float bestOverlap = -1f;
-            for (int i = 0; i < AllRecipes.Count; i++)
+            IReadOnlyList<RecipeDefinition> pool = GetActiveMatchingPool();
+            for (int i = 0; i < pool.Count; i++)
             {
-                float ov = ComputeOverlapRatio(ingredients, AllRecipes[i].requiredIngredients);
+                float ov = ComputeOverlapRatio(ingredients, pool[i].requiredIngredients);
                 if (ov > bestOverlap)
                 {
                     bestOverlap = ov;
-                    bestOverlapRecipe = AllRecipes[i];
+                    bestOverlapRecipe = pool[i];
                 }
             }
 
@@ -502,6 +675,26 @@ namespace CookingSystem
 
         public static string GetDrinkDisplayName(DrinkType drink)
         {
+            if (ActiveTimeOfDayShift == TimeOfDay.Breakfast)
+            {
+                return drink switch
+                {
+                    DrinkType.BerryJuice => "Brewed Coffee",
+                    DrinkType.CalamansiTea => "Iced Coffee",
+                    _ => "None"
+                };
+            }
+
+            if (ActiveTimeOfDayShift == TimeOfDay.Lunch)
+            {
+                return drink switch
+                {
+                    DrinkType.BerryJuice => "Berry Juice",
+                    DrinkType.CalamansiTea => "Calamansi Juice",
+                    _ => "None"
+                };
+            }
+
             return drink switch
             {
                 DrinkType.BerryJuice => "Berry Juice",

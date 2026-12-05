@@ -1,4 +1,6 @@
 using System.IO;
+using CookingSystem.Core.Responsive;
+using CookingSystem.UI;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -24,15 +26,25 @@ namespace CookingSystem.EditorTools
         private const string FallbackFontPath = "Assets/Fonts/Stay With Me SDF.asset";
 
         private static Sprite roundedSprite;
+        private static Sprite cozyModalSprite;
+        private static Sprite cozyWoodPanelSprite;
+        private static Sprite cozyWoodHeaderSprite;
+        private static Sprite cozyCardSprite;
+        private static Sprite cozyButtonSprite;
+        private static Sprite cozyButtonPressedSprite;
+        private static Sprite cozyLabelYellowSprite;
+        private static Sprite cozyLabelGreenSprite;
+        private static Sprite cozyLabelBlueSprite;
         private static Sprite wallBackdropSprite;
         private static Sprite woodTableSprite;
+        private static Sprite riceCookerIconSprite;
+        private static Sprite sinkWashIconSprite;
         private static Sprite prepBoardSprite;
-        private static Sprite stoveSprite;
-        private static Sprite drinkCupsSprite;
-        private static Sprite potCookedSprite;
-        private static Sprite dispenserTanksSprite;
-        private static Sprite trayWithDishSprite;
-        private static TMP_FontAsset uiFont;
+        private static Sprite hospitalityEmojiSprite;
+        private static Sprite coffeeDispenserSprite;
+        private static Sprite fiestaTrayIconSprite;
+        private static TMP_FontAsset displayFont;
+        private static TMP_FontAsset bodyFont;
 
         static UpgradeShopSceneBuilder()
         {
@@ -45,7 +57,7 @@ namespace CookingSystem.EditorTools
             if (File.Exists(UpgradeShopScenePath))
             {
                 string raw = File.ReadAllText(UpgradeShopScenePath);
-                if (raw.Contains("SoonPopupModal") && raw.Contains("StatusBadgeText") && !raw.Contains("RankPips"))
+                if (raw.Contains("Card_FastRiceCooker") && raw.Contains("Card_ExtraTrayCapacity") && raw.Contains("SafeAreaRoot"))
                 {
                     BuildSceneListSetup.AddGameScenes();
                     return;
@@ -132,113 +144,132 @@ namespace CookingSystem.EditorTools
             woodFloor.offsetMax = Vector2.zero;
             AddImage(woodFloor, Color.white, woodTableSprite).raycastTarget = false;
 
-            // Main Panel
-            RectTransform mainPanel = CreateRect("UpgradeShopPanel", canvasRect);
-            mainPanel.sizeDelta = new Vector2(1760f, 980f);
-            AddImage(mainPanel, Hex("5A2D14"), roundedSprite, 0.35f).raycastTarget = false;
+            // Mobile & Notch Safe-Area Root (backgrounds stay full-bleed behind notches!)
+            RectTransform safeAreaRoot = CreateRect("SafeAreaRoot", canvasRect);
+            Stretch(safeAreaRoot);
+            safeAreaRoot.gameObject.AddComponent<SafeAreaFitter>();
+
+            // Main CozyUI Wooden Panel
+            RectTransform mainPanel = CreateRect("UpgradeShopPanel", safeAreaRoot);
+            mainPanel.sizeDelta = new Vector2(1820f, 1010f);
+            AddImage(mainPanel, Color.white, cozyWoodPanelSprite != null ? cozyWoodPanelSprite : roundedSprite, 0.42f).raycastTarget = false;
 
             RectTransform innerPanel = CreateRect("InnerSurface", mainPanel);
             Stretch(innerPanel);
-            innerPanel.offsetMin = new Vector2(12f, 12f);
-            innerPanel.offsetMax = new Vector2(-12f, -12f);
-            AddImage(innerPanel, Hex("2B1A10"), roundedSprite, 0.38f).raycastTarget = false;
+            innerPanel.offsetMin = new Vector2(34f, 24f);
+            innerPanel.offsetMax = new Vector2(-34f, -24f);
+            AddImage(innerPanel, new Color(0.14f, 0.08f, 0.06f, 0.58f), roundedSprite, 0.38f).raycastTarget = false;
 
-            // Header
+            // Header (Generous interior padding so nothing touches wooden frame borders!)
             RectTransform headerBar = CreateRect("HeaderBar", innerPanel);
-            headerBar.anchoredPosition = new Vector2(0f, 394f);
-            headerBar.sizeDelta = new Vector2(1660f, 134f);
+            headerBar.anchoredPosition = new Vector2(0f, 396f);
+            headerBar.sizeDelta = new Vector2(1710f, 158f);
+            AddImage(headerBar, Color.white, cozyWoodHeaderSprite != null ? cozyWoodHeaderSprite : roundedSprite, 0.52f).raycastTarget = false;
 
-            CreateAnchoredLabel("ShopTitle", headerBar, new Vector2(0f, 0.56f), new Vector2(0.70f, 1f),
-                "Carinderia Kitchen Upgrades", 42f, FontStyles.Bold, Hex("FBBF24"), TextAlignmentOptions.Left, 22f);
-            TMP_Text subtitleTmp = CreateAnchoredLabel("ShopSubtitle", headerBar, new Vector2(0f, 0.22f), new Vector2(0.70f, 0.56f),
-                "Spend Skill Points to customize your kitchen before your next shift.",
-                20f, FontStyles.Normal, Hex("FFF3D6"), TextAlignmentOptions.Left, 13f);
-            TMP_Text feedbackTmp = CreateAnchoredLabel("FeedbackBanner", headerBar, new Vector2(0f, 0f), new Vector2(1f, 0.22f),
-                "Select an upgrade below or click locked items to preview Full Version perks.",
-                18f, FontStyles.Italic, Hex("4ADE80"), TextAlignmentOptions.Left, 12f);
+            CreateAnchoredLabel("ShopTitle", headerBar, new Vector2(0.03f, 0.56f), new Vector2(0.68f, 0.91f),
+                "Karinderya Star Upgrade Shop", 48f, FontStyles.Bold, Hex("5A2D14"), TextAlignmentOptions.Left, 28f, useDisplayFont: true);
+            TMP_Text subtitleTmp = CreateAnchoredLabel("ShopSubtitle", headerBar, new Vector2(0.03f, 0.32f), new Vector2(0.68f, 0.56f),
+                "Top Row: Kitchen Phase Upgrades  •  Bottom Row: Serving Phase Upgrades",
+                23f, FontStyles.Bold, Hex("5A2D14"), TextAlignmentOptions.Left, 16f, useDisplayFont: false);
+            TMP_Text feedbackTmp = CreateAnchoredLabel("FeedbackBanner", headerBar, new Vector2(0.03f, 0.11f), new Vector2(0.68f, 0.32f),
+                "Earn 1–3 Stars per shift (24-Dish Quota) to spend Skill Points here!",
+                21f, FontStyles.Bold, Hex("14532D"), TextAlignmentOptions.Left, 15f, useDisplayFont: false);
 
             RectTransform spPill = CreateRect("SkillPointsPill", headerBar);
-            spPill.anchorMin = new Vector2(0.72f, 0.50f);
-            spPill.anchorMax = new Vector2(1f, 0.96f);
+            spPill.anchorMin = new Vector2(0.70f, 0.50f);
+            spPill.anchorMax = new Vector2(0.97f, 0.90f);
             spPill.offsetMin = Vector2.zero;
             spPill.offsetMax = Vector2.zero;
-            AddImage(spPill, Hex("D97706"), roundedSprite, 0.45f).raycastTarget = false;
+            AddImage(spPill, Color.white, cozyLabelYellowSprite != null ? cozyLabelYellowSprite : roundedSprite, 0.45f).raycastTarget = false;
             TMP_Text spTmp = CreateAnchoredLabel("SkillPointsText", spPill, Vector2.zero, Vector2.one,
-                "Skill Points: 0", 26f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center, 15f);
+                "Skill Points: 0 SP", 34f, FontStyles.Bold, Hex("4A2508"), TextAlignmentOptions.Center, 20f, useDisplayFont: true);
 
             RectTransform summaryPill = CreateRect("SaveSummaryPill", headerBar);
-            summaryPill.anchorMin = new Vector2(0.72f, 0.22f);
-            summaryPill.anchorMax = new Vector2(1f, 0.46f);
+            summaryPill.anchorMin = new Vector2(0.70f, 0.13f);
+            summaryPill.anchorMax = new Vector2(0.97f, 0.45f);
             summaryPill.offsetMin = Vector2.zero;
             summaryPill.offsetMax = Vector2.zero;
-            AddImage(summaryPill, new Color(0.10f, 0.06f, 0.05f, 0.90f), roundedSprite, 0.5f).raycastTarget = false;
+            AddImage(summaryPill, new Color(0.16f, 0.09f, 0.06f, 0.94f), roundedSprite, 0.5f).raycastTarget = false;
             TMP_Text summaryTmp = CreateAnchoredLabel("SaveSummaryText", summaryPill, Vector2.zero, Vector2.one,
-                "Dishes Served: 0  |  Best Score: 0", 15f, FontStyles.Bold, Hex("FFF3D6"), TextAlignmentOptions.Center, 11f);
+                "Stars: 0/9  |  Shifts: 0/3  |  Served: 0", 20f, FontStyles.Bold, Hex("FFF3D6"), TextAlignmentOptions.Center, 14f, useDisplayFont: false);
 
-            // 6 Upgrade Cards Grid (Top row = 3 Active Upgrades, Bottom row = 3 Locked Silhouette Previews)
+            // 6 Active Two-Phase Karinderya Upgrade Cards Grid (Row 1 = 3 Kitchen, Row 2 = 3 Serving)
             RectTransform cardsRow = CreateRect("UpgradeCardsRow", innerPanel);
-            cardsRow.anchoredPosition = new Vector2(0f, -10f);
-            cardsRow.sizeDelta = new Vector2(1660f, 650f);
+            cardsRow.anchoredPosition = new Vector2(0f, -18f);
+            cardsRow.sizeDelta = new Vector2(1710f, 654f);
             GridLayoutGroup grid = cardsRow.gameObject.AddComponent<GridLayoutGroup>();
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 3;
-            grid.cellSize = new Vector2(536f, 314f);
-            grid.spacing = new Vector2(24f, 20f);
+            grid.cellSize = new Vector2(554f, 316f);
+            grid.spacing = new Vector2(24f, 22f);
             grid.childAlignment = TextAnchor.MiddleCenter;
 
+            // Row 1: Kitchen Phase Upgrades
             UpgradeCardRefs card1 = BuildUpgradeCard(
                 cardsRow,
-                "Card_PrepMastery",
-                KitchenUpgradeId.PrepMastery,
-                "1. Precision Knife & Ladle",
-                "Expands Chop & Mix sweet spot and slows cursor speed.",
-                prepBoardSprite,
-                Hex("E07A5F"));
+                "Card_FastRiceCooker",
+                KarinderyaUpgradeId.FastRiceCooker,
+                "KITCHEN • 1. Turbo Rice Cooker",
+                "Cuts safe auto-cook timer & needs only 1 cup Tubig.",
+                riceCookerIconSprite,
+                cozyLabelYellowSprite,
+                Hex("D97706"));
 
             UpgradeCardRefs card2 = BuildUpgradeCard(
                 cardsRow,
-                "Card_FastBurner",
-                KitchenUpgradeId.FastBurner,
-                "2. Turbo Twin-Jet Burners",
-                "Speeds up Pot & Pan cooking and adds fire grace time.",
-                stoveSprite,
-                Hex("F59E0B"));
+                "Card_FastDishwashing",
+                KarinderyaUpgradeId.FastDishwashing,
+                "KITCHEN • 2. Power Lababo Scrub",
+                "Boosts sink dishwashing & rice rinsing speed (+85%).",
+                sinkWashIconSprite,
+                cozyLabelBlueSprite,
+                Hex("0284C7"));
 
             UpgradeCardRefs card3 = BuildUpgradeCard(
                 cardsRow,
-                "Card_Hospitality",
-                KitchenUpgradeId.Hospitality,
-                "3. Warm Hospitality",
-                "Boosts patience, drink freeze duration, and cash tips.",
-                drinkCupsSprite,
-                Hex("38BDF8"));
+                "Card_WidePrepSweetSpot",
+                KarinderyaUpgradeId.WidePrepSweetSpot,
+                "KITCHEN • 3. Precision Prep Board",
+                "Widens Chop/Mix safety zone & slows timing cursor.",
+                prepBoardSprite,
+                cozyLabelGreenSprite,
+                Hex("15803D"));
 
-            // Row 2: 3 Locked Full Version Upgrades with Charcoal Silhouette Art
-            LockedUpgradeCardRefs locked1 = BuildLockedSilhouetteCard(
+            // Row 2: Serving Phase Upgrades
+            UpgradeCardRefs card4 = BuildUpgradeCard(
                 cardsRow,
-                "Card_Locked1",
-                "4. Auto-Simmer Kaldero",
-                "Keeps soups & stews hot automatically with zero burn risk.",
-                potCookedSprite);
+                "Card_PatienceBuffer",
+                KarinderyaUpgradeId.PatienceBuffer,
+                "SERVING • 4. Warm Suki Hospitality",
+                "Boosts customer patience buffer & drink freeze time.",
+                hospitalityEmojiSprite,
+                cozyLabelGreenSprite,
+                Hex("16A34A"));
 
-            LockedUpgradeCardRefs locked2 = BuildLockedSilhouetteCard(
+            UpgradeCardRefs card5 = BuildUpgradeCard(
                 cardsRow,
-                "Card_Locked2",
-                "5. Turbo Samalamig Dispenser",
-                "Pours two chilled drinks at once with zero pour delay.",
-                dispenserTanksSprite);
+                "Card_FastDrinkPour",
+                KarinderyaUpgradeId.FastDrinkPour,
+                "SERVING • 5. Quick-Pour Dispenser",
+                "Turbo-pours Kape, Kalamansi & Berry in 0.35s!",
+                coffeeDispenserSprite,
+                cozyLabelYellowSprite,
+                Hex("B45309"));
 
-            LockedUpgradeCardRefs locked3 = BuildLockedSilhouetteCard(
+            UpgradeCardRefs card6 = BuildUpgradeCard(
                 cardsRow,
-                "Card_Locked3",
-                "6. VIP Counter Expansion",
-                "Adds extra display warmers and higher tip multipliers.",
-                trayWithDishSprite);
+                "Card_ExtraTrayCapacity",
+                KarinderyaUpgradeId.ExtraTrayCapacity,
+                "SERVING • 6. Large Fiesta Tray",
+                "Holds 3 dishes + 2 drinks with Smart Split Serve!",
+                fiestaTrayIconSprite,
+                cozyLabelBlueSprite,
+                Hex("2563EB"));
 
             // Footer Navigation
             RectTransform footerBar = CreateRect("FooterBar", innerPanel);
-            footerBar.anchoredPosition = new Vector2(0f, -412f);
-            footerBar.sizeDelta = new Vector2(1660f, 84f);
+            footerBar.anchoredPosition = new Vector2(0f, -422f);
+            footerBar.sizeDelta = new Vector2(1710f, 84f);
             HorizontalLayoutGroup footerHlg = footerBar.gameObject.AddComponent<HorizontalLayoutGroup>();
             footerHlg.spacing = 28f;
             footerHlg.childAlignment = TextAnchor.MiddleCenter;
@@ -247,15 +278,15 @@ namespace CookingSystem.EditorTools
             footerHlg.childForceExpandWidth = false;
             footerHlg.childForceExpandHeight = false;
 
-            Button resetBtn = CreateActionButton("ResetUpgradesButton", footerBar, "Reset Build",
-                Vector2.zero, new Vector2(220f, 64f), Hex("78350F"), 21f);
+            Button resetBtn = CreateActionButton("ResetUpgradesButton", footerBar, "Reset Build (Refund SP)",
+                Vector2.zero, new Vector2(340f, 68f), Hex("9A3412"), 24f);
             Button menuBtn = CreateActionButton("MainMenuButton", footerBar, "Main Menu",
-                Vector2.zero, new Vector2(220f, 64f), Hex("6E231E"), 21f);
-            Button nextBtn = CreateActionButton("NextShiftButton", footerBar, "Start Next Day",
-                Vector2.zero, new Vector2(380f, 68f), Hex("16A34A"), 24f);
+                Vector2.zero, new Vector2(250f, 68f), Hex("7F1D1D"), 25f);
+            Button nextBtn = CreateActionButton("NextShiftButton", footerBar, "Select Shift",
+                Vector2.zero, new Vector2(470f, 72f), Hex("15803D"), 28f);
             TMP_Text nextBtnLbl = nextBtn.GetComponentInChildren<TMP_Text>();
 
-            // "Soon in Full Version" Modal Popup
+            // Optional modal kept harmlessly wired
             BuildSoonPopupModal(canvasRect, out GameObject soonRoot, out TMP_Text soonTitle, out TMP_Text soonMessage,
                 out Button soonCloseBtn, out Button soonBackdropBtn);
 
@@ -281,16 +312,16 @@ namespace CookingSystem.EditorTools
             SetRef(so, "footerBarRect", footerBar);
 
             SerializedProperty cardsProp = so.FindProperty("upgradeCards");
-            cardsProp.arraySize = 3;
+            cardsProp.arraySize = 6;
             AssignCardProperty(cardsProp.GetArrayElementAtIndex(0), card1);
             AssignCardProperty(cardsProp.GetArrayElementAtIndex(1), card2);
             AssignCardProperty(cardsProp.GetArrayElementAtIndex(2), card3);
+            AssignCardProperty(cardsProp.GetArrayElementAtIndex(3), card4);
+            AssignCardProperty(cardsProp.GetArrayElementAtIndex(4), card5);
+            AssignCardProperty(cardsProp.GetArrayElementAtIndex(5), card6);
 
             SerializedProperty lockedProp = so.FindProperty("lockedCards");
-            lockedProp.arraySize = 3;
-            AssignLockedCardProperty(lockedProp.GetArrayElementAtIndex(0), locked1);
-            AssignLockedCardProperty(lockedProp.GetArrayElementAtIndex(1), locked2);
-            AssignLockedCardProperty(lockedProp.GetArrayElementAtIndex(2), locked3);
+            lockedProp.arraySize = 0;
 
             so.ApplyModifiedPropertiesWithoutUndo();
         }
@@ -298,27 +329,29 @@ namespace CookingSystem.EditorTools
         private static UpgradeCardRefs BuildUpgradeCard(
             RectTransform parent,
             string name,
-            KitchenUpgradeId upgradeId,
+            KarinderyaUpgradeId upgradeId,
             string title,
             string description,
             Sprite iconSprite,
+            Sprite bannerSprite,
             Color accentColor)
         {
             RectTransform card = CreateRect(name, parent);
-            AddImage(card, new Color(0.11f, 0.07f, 0.05f, 0.96f), roundedSprite, 0.42f).raycastTarget = false;
+            AddImage(card, Color.white, cozyCardSprite != null ? cozyCardSprite : roundedSprite, 0.55f).raycastTarget = false;
 
             RectTransform banner = CreateRect("TitleBanner", card);
-            banner.anchorMin = new Vector2(0.05f, 0.84f);
-            banner.anchorMax = new Vector2(0.95f, 0.96f);
+            banner.anchorMin = new Vector2(0.04f, 0.79f);
+            banner.anchorMax = new Vector2(0.96f, 0.95f);
             banner.offsetMin = Vector2.zero;
             banner.offsetMax = Vector2.zero;
-            AddImage(banner, accentColor, roundedSprite, 0.5f).raycastTarget = false;
+            AddImage(banner, bannerSprite != null ? Color.white : accentColor, bannerSprite != null ? bannerSprite : roundedSprite, 0.45f).raycastTarget = false;
             CreateAnchoredLabel("TitleText", banner, Vector2.zero, Vector2.one,
-                title, 20f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center, 13f);
+                title, 24f, FontStyles.Bold, bannerSprite != null ? Hex("3B1E08") : Color.white, TextAlignmentOptions.Center, 16f, useDisplayFont: false);
 
+            // Side-by-side Icon Tile (left) + Roomy Readable Description & Stats (right)
             RectTransform iconBox = CreateRect("IconBox", card);
-            iconBox.anchorMin = new Vector2(0.10f, 0.51f);
-            iconBox.anchorMax = new Vector2(0.90f, 0.82f);
+            iconBox.anchorMin = new Vector2(0.05f, 0.37f);
+            iconBox.anchorMax = new Vector2(0.31f, 0.76f);
             iconBox.offsetMin = Vector2.zero;
             iconBox.offsetMax = Vector2.zero;
             AddImage(iconBox, Hex("FFF6E5"), roundedSprite, 0.45f).raycastTarget = false;
@@ -327,30 +360,30 @@ namespace CookingSystem.EditorTools
             {
                 RectTransform imgRect = CreateRect("Icon", iconBox);
                 Stretch(imgRect);
-                imgRect.offsetMin = new Vector2(14f, 8f);
-                imgRect.offsetMax = new Vector2(-14f, -8f);
+                imgRect.offsetMin = new Vector2(10f, 10f);
+                imgRect.offsetMax = new Vector2(-10f, -10f);
                 Image iconImg = AddImage(imgRect, Color.white, iconSprite);
                 iconImg.preserveAspect = true;
                 iconImg.raycastTarget = false;
             }
 
-            CreateAnchoredLabel("DescriptionText", card, new Vector2(0.06f, 0.35f), new Vector2(0.94f, 0.50f),
-                description, 15f, FontStyles.Normal, Hex("FFF3D6"), TextAlignmentOptions.Center, 11f);
+            CreateAnchoredLabel("DescriptionText", card, new Vector2(0.33f, 0.55f), new Vector2(0.96f, 0.76f),
+                description, 22f, FontStyles.Bold, Hex("FFF7E6"), TextAlignmentOptions.Left, 16f, useDisplayFont: false);
 
-            TMP_Text statsTmp = CreateAnchoredLabel("StatsText", card, new Vector2(0.05f, 0.22f), new Vector2(0.95f, 0.36f),
-                "Instant Max Bonus", 14f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center, 10f);
+            TMP_Text statsTmp = CreateAnchoredLabel("StatsText", card, new Vector2(0.33f, 0.37f), new Vector2(0.96f, 0.55f),
+                "Bonus Info", 20f, FontStyles.Bold, Hex("FDE68A"), TextAlignmentOptions.Left, 15f, useDisplayFont: false);
 
-            TMP_Text statusBadgeTmp = CreateAnchoredLabel("StatusBadgeText", card, new Vector2(0.07f, 0.14f), new Vector2(0.93f, 0.215f),
-                "READY TO UNLOCK (1 SP)", 15f, FontStyles.Bold, Hex("FDE047"), TextAlignmentOptions.Center, 11f);
+            TMP_Text statusBadgeTmp = CreateAnchoredLabel("StatusBadgeText", card, new Vector2(0.05f, 0.23f), new Vector2(0.95f, 0.35f),
+                "AVAILABLE (1 SP)", 20f, FontStyles.Bold, Hex("FDE047"), TextAlignmentOptions.Center, 15f, useDisplayFont: false);
 
             RectTransform btnHolder = CreateRect("UpgradeBtnHolder", card);
-            btnHolder.anchorMin = new Vector2(0.10f, 0.03f);
-            btnHolder.anchorMax = new Vector2(0.90f, 0.135f);
+            btnHolder.anchorMin = new Vector2(0.06f, 0.04f);
+            btnHolder.anchorMax = new Vector2(0.94f, 0.21f);
             btnHolder.offsetMin = Vector2.zero;
             btnHolder.offsetMax = Vector2.zero;
 
-            Button upgBtn = CreateActionButton("UpgradeButton", btnHolder, "Unlock Full Bonus (1 SP)",
-                Vector2.zero, new Vector2(360f, 38f), Hex("16A34A"), 18f);
+            Button upgBtn = CreateActionButton("UpgradeButton", btnHolder, "Unlock (1 SP)",
+                Vector2.zero, new Vector2(460f, 52f), Hex("16A34A"), 24f);
             Stretch((RectTransform)upgBtn.transform);
             TMP_Text upgBtnLbl = upgBtn.GetComponentInChildren<TMP_Text>();
 
@@ -525,20 +558,38 @@ namespace CookingSystem.EditorTools
 
         private static void LoadResources()
         {
+            SpriteSheetAssetConfigurator.EnsureAllSpriteSheetsAndPortraitsReady();
+
             roundedSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-            uiFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath)
-                     ?? AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FallbackFontPath)
-                     ?? TMP_Settings.defaultFontAsset;
+            cozyModalSprite = SpriteSheetAssetConfigurator.LoadFirstSprite("Assets/CozyUI/Modals/WoodenModals/WoodenModal.png");
+            cozyWoodPanelSprite = SpriteSheetAssetConfigurator.LoadFirstSprite("Assets/CozyUI/Containers/WoodenContainers/WoodenContainer3.png");
+            cozyWoodHeaderSprite = SpriteSheetAssetConfigurator.LoadFirstSprite("Assets/CozyUI/Containers/WoodenContainers/WoodenContainer1.png");
+            cozyCardSprite = SpriteSheetAssetConfigurator.LoadFirstSprite("Assets/CozyUI/Containers/WoodenContainers/WoodenContainer3.png");
+            cozyButtonSprite = SpriteSheetAssetConfigurator.LoadFirstSprite("Assets/CozyUI/Buttons/Square/SquareButton1_wood.png");
+            cozyButtonPressedSprite = SpriteSheetAssetConfigurator.LoadFirstSprite("Assets/CozyUI/Buttons/Square/IsPressed/SquarePressedButton1_wood.png");
+            cozyLabelYellowSprite = SpriteSheetAssetConfigurator.LoadFirstSprite("Assets/CozyUI/Labels/Label1_yellow.png");
+            cozyLabelGreenSprite = SpriteSheetAssetConfigurator.LoadFirstSprite("Assets/CozyUI/Labels/Label1_green.png");
+            cozyLabelBlueSprite = SpriteSheetAssetConfigurator.LoadFirstSprite("Assets/CozyUI/Labels/Label1_blue.png");
+
+            bodyFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath)
+                       ?? TMP_Settings.defaultFontAsset;
+            displayFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FallbackFontPath)
+                          ?? bodyFont;
 
             string gen = CarinderiaAssetGenerator.GeneratedDir;
             wallBackdropSprite = LoadLargestSprite($"{gen}/Carinderia_WallBackdrop.png");
             woodTableSprite = LoadLargestSprite($"{gen}/Carinderia_WoodenTable.png");
+            riceCookerIconSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/GeneratedCarinderia/KarinderyaMode/UI_RiceCooker_Cooking.png")
+                                   ?? LoadLargestSprite("Assets/2D Kitchen/Pots w state/2.png");
+            sinkWashIconSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/GeneratedCarinderia/KarinderyaMode/UI_Lababo_Sink.png")
+                                 ?? SpriteSheetAssetConfigurator.LoadNamedSubSprite("Assets/2D Kitchen/Sprite Sheet/Foam.png", "_1");
             prepBoardSprite = LoadLargestSprite($"{gen}/Prep_WoodBoard.png");
-            stoveSprite = LoadLargestSprite("Assets/2D Kitchen/burnerstove.png");
-            drinkCupsSprite = LoadLargestSprite("Assets/2D Kitchen/Drink Dispenser/2.png");
-            potCookedSprite = LoadLargestSprite("Assets/2D Kitchen/Pots w state/2.png");
-            dispenserTanksSprite = LoadLargestSprite("Assets/2D Kitchen/Drink Dispenser/1.png");
-            trayWithDishSprite = LoadLargestSprite("Assets/2D Kitchen/Serving Tray/with dish.png");
+            Sprite[] satFrames = SpriteSheetAssetConfigurator.LoadOrderedFrames("Satisfaction.png");
+            hospitalityEmojiSprite = satFrames.Length > 0 ? satFrames[0] : LoadLargestSprite("Assets/2D Kitchen/Drink Dispenser/2.png");
+            coffeeDispenserSprite = SpriteSheetAssetConfigurator.LoadNamedSubSprite("Assets/2D Kitchen/Coffee Dispenser/Coffee.png", "_0")
+                                    ?? LoadLargestSprite("Assets/2D Kitchen/Drink Dispenser/1.png");
+            fiestaTrayIconSprite = SpriteSheetAssetConfigurator.LoadNamedSubSprite("Assets/2D Kitchen/Dishes/Dinner (Kanin, Adobo, Bicol Express, Sinigang).png", "_10")
+                                   ?? LoadLargestSprite("Assets/2D Kitchen/Serving Tray/with dish.png");
         }
 
         private static Sprite LoadLargestSprite(string assetPath)
@@ -604,20 +655,22 @@ namespace CookingSystem.EditorTools
             FontStyles style,
             Color color,
             TextAlignmentOptions alignment,
-            float minFontSize)
+            float minFontSize,
+            bool useDisplayFont = false)
         {
             RectTransform rect = CreateRect(name, parent);
             rect.anchorMin = anchorMin;
             rect.anchorMax = anchorMax;
-            rect.offsetMin = new Vector2(6f, 4f);
-            rect.offsetMax = new Vector2(-6f, -4f);
+            rect.offsetMin = new Vector2(8f, 3f);
+            rect.offsetMax = new Vector2(-8f, -3f);
 
             TextMeshProUGUI tmp = rect.gameObject.AddComponent<TextMeshProUGUI>();
-            if (uiFont != null) tmp.font = uiFont;
+            TMP_FontAsset chosenFont = useDisplayFont ? (displayFont ?? bodyFont) : (bodyFont ?? displayFont);
+            if (chosenFont != null) tmp.font = chosenFont;
             tmp.text = text;
             tmp.fontSize = fontSize;
             tmp.enableAutoSizing = true;
-            tmp.fontSizeMin = minFontSize;
+            tmp.fontSizeMin = Mathf.Max(14f, minFontSize);
             tmp.fontSizeMax = fontSize;
             tmp.fontStyle = style;
             tmp.color = color;
@@ -639,13 +692,29 @@ namespace CookingSystem.EditorTools
             RectTransform rect = CreateRect(name, parent);
             rect.anchoredPosition = anchoredPosition;
             rect.sizeDelta = sizeDelta;
-            Image img = AddImage(rect, color, roundedSprite, 0.45f);
+            Image img = AddImage(rect, color, cozyButtonSprite != null ? cozyButtonSprite : roundedSprite, 0.55f);
             img.raycastTarget = true;
             Button btn = rect.gameObject.AddComponent<Button>();
             btn.targetGraphic = img;
+            if (cozyButtonPressedSprite != null)
+            {
+                btn.transition = Selectable.Transition.SpriteSwap;
+                SpriteState st = btn.spriteState;
+                st.pressedSprite = cozyButtonPressedSprite;
+                btn.spriteState = st;
+            }
+
+            UIButtonHoverEffect fx = rect.gameObject.AddComponent<UIButtonHoverEffect>();
+            SerializedObject fxSo = new SerializedObject(fx);
+            fxSo.FindProperty("hoverScale").floatValue = 1.04f;
+            fxSo.FindProperty("pressedScale").floatValue = 0.96f;
+            fxSo.FindProperty("useColorTint").boolValue = false;
+            fxSo.FindProperty("animationSpeed").floatValue = 16f;
+            fxSo.FindProperty("highlightOnSelect").boolValue = false;
+            fxSo.ApplyModifiedPropertiesWithoutUndo();
 
             TMP_Text lbl = CreateAnchoredLabel("Text", rect, Vector2.zero, Vector2.one,
-                text, fontSize, FontStyles.Bold, Color.white, TextAlignmentOptions.Center, Mathf.Max(11f, fontSize - 6f));
+                text, fontSize, FontStyles.Bold, Color.white, TextAlignmentOptions.Center, Mathf.Max(16f, fontSize - 6f), useDisplayFont: false);
             lbl.raycastTarget = false;
             return btn;
         }

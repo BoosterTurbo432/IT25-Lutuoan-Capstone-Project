@@ -36,6 +36,126 @@ namespace CookingSystem.EditorTools
             // Progress Icon.png (3 circles) & Satisfaction.png (3 emojis) are cleanly sliced; verify readability
             EnsureMultipleSpriteMode("Progress Icon.png");
             EnsureMultipleSpriteMode("Satisfaction.png");
+
+            // New 2D Kitchen Filipino Ingredient & Coffee Dispenser sprite sheets
+            EnsureUniformGridSlicesByPath("Assets/2D Kitchen/Ingridients/Sili at Karne (Sili, Manok, Baboy, Itlog).png", cols: 4, yBottom: 0, sliceHeight: 168);
+            EnsureUniformGridSlicesByPath("Assets/2D Kitchen/Coffee Dispenser/Dispensing.png", cols: 3, yBottom: 0, sliceHeight: 360);
+
+            // Configure crisp 9-slice CozyUI panels, containers, frames, slots, and buttons
+            EnsureAllCozyUISpritesConfigured();
+        }
+
+        public static void EnsureAllCozyUISpritesConfigured()
+        {
+            EnsureCozyNineSlice("Assets/CozyUI/Modals/WoodenModals/WoodenModal.png", new Vector4(22f, 20f, 22f, 44f));
+            EnsureCozyNineSlice("Assets/CozyUI/Containers/WoodenContainers/WoodenContainer1.png", new Vector4(14f, 10f, 14f, 10f));
+            EnsureCozyNineSlice("Assets/CozyUI/Containers/WoodenContainers/WoodenContainer3.png", new Vector4(14f, 10f, 14f, 10f));
+            EnsureCozyNineSlice("Assets/CozyUI/Containers/SimpleColorContainers/SimpleColorContainer1_wood.png", new Vector4(10f, 10f, 10f, 10f));
+            EnsureCozyNineSlice("Assets/CozyUI/Containers/SimpleColorContainers/SimpleColorContainer1_cream.png", new Vector4(10f, 10f, 10f, 10f));
+            EnsureCozyNineSlice("Assets/CozyUI/Containers/SimpleColorContainers/SimpleColorContainer1_green.png", new Vector4(10f, 10f, 10f, 10f));
+            EnsureCozyNineSlice("Assets/CozyUI/Containers/SimpleColorContainers/SimpleColorContainer1_yellow.png", new Vector4(10f, 10f, 10f, 10f));
+            EnsureCozyNineSlice("Assets/CozyUI/Containers/SimpleColorContainers/SimpleColorContainer1_blue.png", new Vector4(10f, 10f, 10f, 10f));
+            EnsureCozyNineSlice("Assets/CozyUI/Containers/SimpleColorContainers/SimpleColorContainer1_red.png", new Vector4(10f, 10f, 10f, 10f));
+            EnsureCozyNineSlice("Assets/CozyUI/Containers/FramedContainers/FramedContainer1.png", new Vector4(14f, 12f, 14f, 12f));
+            EnsureCozyNineSlice("Assets/CozyUI/Containers/DoubleStripeContainer/DoubleStripeContainer1_wood.png", new Vector4(10f, 10f, 10f, 10f));
+            EnsureCozyNineSlice("Assets/CozyUI/Containers/DoubleStripeContainer/DoubleStripeContainer1_cream.png", new Vector4(10f, 10f, 10f, 10f));
+            EnsureCozyNineSlice("Assets/CozyUI/Inventory/ItemSlots/ItemSlotsDefault/SlotDefaultl1_cream.png", new Vector4(8f, 8f, 8f, 8f));
+            EnsureCozyNineSlice("Assets/CozyUI/Inventory/ItemSlots/ItemSlotsSelected/SlotHover1_cream.png", new Vector4(8f, 8f, 8f, 8f));
+            EnsureCozyNineSlice("Assets/CozyUI/Buttons/Square/SquareButton1_wood.png", new Vector4(8f, 9f, 8f, 8f));
+            EnsureCozyNineSlice("Assets/CozyUI/Buttons/Square/IsPressed/SquarePressedButton1_wood.png", new Vector4(8f, 8f, 8f, 8f));
+            EnsureCozyNineSlice("Assets/CozyUI/Buttons/Hexagonal/HexagonalButton1_wood.png", new Vector4(8f, 9f, 8f, 8f));
+            EnsureCozyNineSlice("Assets/CozyUI/Buttons/Hexagonal/HexagonalButton1_yellow.png", new Vector4(8f, 9f, 8f, 8f));
+            EnsureCozyNineSlice("Assets/CozyUI/Frames/Frame1_wood.png", new Vector4(8f, 8f, 8f, 8f));
+            EnsureCozyNineSlice("Assets/CozyUI/Frames/Frame1_yellow.png", new Vector4(8f, 8f, 8f, 8f));
+            EnsureCozyNineSlice("Assets/CozyUI/Frames/Frame1_green.png", new Vector4(8f, 8f, 8f, 8f));
+            EnsureCozyNineSlice("Assets/CozyUI/Headers/Header1_green.png", new Vector4(24f, 6f, 24f, 6f));
+            EnsureCozyNineSlice("Assets/CozyUI/Labels/Label1_yellow.png", new Vector4(6f, 3f, 6f, 3f));
+            EnsureCozyNineSlice("Assets/CozyUI/Labels/Label1_green.png", new Vector4(6f, 3f, 6f, 3f));
+            EnsureCozyNineSlice("Assets/CozyUI/Labels/Label1_blue.png", new Vector4(6f, 3f, 6f, 3f));
+            EnsureCozyNineSlice("Assets/CozyUI/ProgressBars/ProgressBar/ProgressBarFill1_wood.png", new Vector4(4f, 3f, 4f, 3f));
+        }
+
+        public static Sprite LoadFirstSprite(string assetPath)
+        {
+            if (string.IsNullOrEmpty(assetPath)) return null;
+            Sprite single = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
+            if (single != null) return single;
+            return AssetDatabase.LoadAllAssetsAtPath(assetPath).OfType<Sprite>().FirstOrDefault();
+        }
+
+        public static Sprite EnsureCozyNineSlice(string assetPath, Vector4 border, FilterMode filterMode = FilterMode.Point)
+        {
+            if (string.IsNullOrEmpty(assetPath) || !File.Exists(assetPath)) return null;
+
+            TextureImporter importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+            if (importer != null)
+            {
+                bool dirty = false;
+                if (importer.textureType != TextureImporterType.Sprite) { importer.textureType = TextureImporterType.Sprite; dirty = true; }
+                // Preserve Multiple sprite mode if already sliced (e.g. SquareButton1_wood.png referenced by MainMenuScene!)
+                if (importer.spriteImportMode == SpriteImportMode.None) { importer.spriteImportMode = SpriteImportMode.Single; dirty = true; }
+                if (!importer.alphaIsTransparency) { importer.alphaIsTransparency = true; dirty = true; }
+                if (importer.mipmapEnabled) { importer.mipmapEnabled = false; dirty = true; }
+                if (importer.filterMode != filterMode) { importer.filterMode = filterMode; dirty = true; }
+                if (importer.wrapMode != TextureWrapMode.Clamp) { importer.wrapMode = TextureWrapMode.Clamp; dirty = true; }
+                if (importer.spriteBorder != border) { importer.spriteBorder = border; dirty = true; }
+
+                if (importer.spriteImportMode == SpriteImportMode.Multiple)
+                {
+                    var so = new SerializedObject(importer);
+                    SerializedProperty spritesProp = so.FindProperty("m_SpriteSheet.m_Sprites");
+                    if (spritesProp != null)
+                    {
+                        bool subDirty = false;
+                        for (int i = 0; i < spritesProp.arraySize; i++)
+                        {
+                            SerializedProperty bProp = spritesProp.GetArrayElementAtIndex(i).FindPropertyRelative("m_Border");
+                            if (bProp != null && bProp.vector4Value != border)
+                            {
+                                bProp.vector4Value = border;
+                                subDirty = true;
+                            }
+                        }
+                        if (subDirty)
+                        {
+                            so.ApplyModifiedPropertiesWithoutUndo();
+                            dirty = true;
+                        }
+                    }
+                }
+
+                if (dirty) importer.SaveAndReimport();
+            }
+
+            return LoadFirstSprite(assetPath);
+        }
+
+        public static Sprite[] LoadOrderedFramesByPath(string assetPath)
+        {
+            if (string.IsNullOrEmpty(assetPath) || !File.Exists(assetPath)) return Array.Empty<Sprite>();
+            return AssetDatabase.LoadAllAssetsAtPath(assetPath)
+                .OfType<Sprite>()
+                .OrderBy(s => s.rect.x)
+                .ToArray();
+        }
+
+        public static Sprite LoadNamedSubSprite(string assetPath, string nameSuffix)
+        {
+            if (string.IsNullOrEmpty(assetPath) || !File.Exists(assetPath)) return null;
+            Sprite[] all = AssetDatabase.LoadAllAssetsAtPath(assetPath).OfType<Sprite>().ToArray();
+            if (all.Length == 0) return null;
+
+            if (!string.IsNullOrEmpty(nameSuffix))
+            {
+                for (int i = 0; i < all.Length; i++)
+                {
+                    if (all[i].name.EndsWith(nameSuffix, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return all[i];
+                    }
+                }
+            }
+            return all.OrderBy(s => s.rect.x).FirstOrDefault();
         }
 
         public static Sprite[] LoadOrderedFrames(string fileName)
@@ -323,8 +443,13 @@ namespace CookingSystem.EditorTools
 
         private static void EnsureUniformGridSlices(string fileName, int cols, int yBottom, int sliceHeight)
         {
-            string path = $"{SpriteSheetFolder}/{fileName}";
-            if (!File.Exists(path)) return;
+            EnsureUniformGridSlicesByPath($"{SpriteSheetFolder}/{fileName}", cols, yBottom, sliceHeight);
+        }
+
+        public static void EnsureUniformGridSlicesByPath(string path, int cols, int yBottom, int sliceHeight)
+        {
+            if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
+            string fileName = Path.GetFileName(path);
 
             TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer == null) return;

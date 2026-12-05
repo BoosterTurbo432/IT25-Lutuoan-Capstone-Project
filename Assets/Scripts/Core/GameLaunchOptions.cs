@@ -25,6 +25,12 @@ namespace CookingSystem
         /// <summary>Day number just completed before entering UpgradeShopScene (1..3, or 0).</summary>
         public static int LastClearedDay { get; set; }
 
+        /// <summary>True when serving gameplay was launched from the Time-of-Day progression flow.</summary>
+        public static bool UseTimeOfDayShift { get; set; }
+
+        /// <summary>Active Time-of-Day shift injected into serving gameplay (Breakfast, Lunch, or Dinner).</summary>
+        public static TimeOfDay SelectedTimeOfDay { get; set; } = TimeOfDay.Breakfast;
+
         // Keeps statics clean when "Enter Play Mode Options" disables domain reload.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -33,6 +39,8 @@ namespace CookingSystem
             SelectedMode = GameMode.CampaignDay;
             SelectedDay = 0;
             LastClearedDay = 0;
+            UseTimeOfDayShift = false;
+            SelectedTimeOfDay = TimeOfDay.Breakfast;
         }
     }
 }

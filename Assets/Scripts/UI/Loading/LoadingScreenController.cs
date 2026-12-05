@@ -125,15 +125,11 @@ namespace CookingSystem.UI
                 originalIconPosition = cookingIcon.anchoredPosition;
             }
 
-            // Determine destination scene from LoadingBridge or fallback to gameplay scene
+            // Determine destination scene from LoadingBridge or fallback to Main Menu
             targetScene = LoadingBridge.TargetSceneName;
             if (string.IsNullOrEmpty(targetScene))
             {
-#if UNITY_EDITOR
-                targetScene = LoadingBridge.DefaultGameplayScene;
-#else
                 targetScene = LoadingBridge.DefaultMainMenuScene;
-#endif
             }
 
             isInitialBoot = LoadingBridge.IsInitialBoot;

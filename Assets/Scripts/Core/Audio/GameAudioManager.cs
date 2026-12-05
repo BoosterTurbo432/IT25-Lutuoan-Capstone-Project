@@ -414,7 +414,7 @@ namespace CookingSystem.Audio
         {
             if (string.IsNullOrEmpty(sceneName)) return;
 
-            if (sceneName.Equals("gamescene", StringComparison.OrdinalIgnoreCase))
+            if (sceneName.Equals("KarinderyaTwoPhaseScene", StringComparison.OrdinalIgnoreCase))
             {
                 PlayMusicForGameMode(GameLaunchOptions.SelectedMode);
                 return;
@@ -539,6 +539,7 @@ namespace CookingSystem.Audio
         public void PlayMix() => PlaySfxInternal(SfxType.Mix, gameplaySfxSource, 1f, UnityEngine.Random.Range(0.97f, 1.04f), 0.06f);
         public void PlayCooked() => PlaySfxInternal(SfxType.Cooked, gameplaySfxSource, 1f, 1f, 0.10f);
         public void PlayDrink() => PlaySfxInternal(SfxType.Drink, gameplaySfxSource, 1f, 1f, 0.08f);
+        public void PlayFireExtinguisher() => PlaySfxInternal(SfxType.Drink, gameplaySfxSource, 0.95f, 0.82f, 0.12f);
         public void PlaySatisfied() => PlaySfxInternal(SfxType.Satisfied, gameplaySfxSource, 1f, 1f, 0.10f);
         public void PlayNotSatisfied() => PlaySfxInternal(SfxType.NotSatisfied, gameplaySfxSource, 1f, 1f, 0.10f);
         public void PlayComboStreak() => PlaySfxInternal(SfxType.ComboStreak, gameplaySfxSource, 1f, 1f, 0.12f);

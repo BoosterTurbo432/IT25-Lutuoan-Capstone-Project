@@ -97,6 +97,10 @@ namespace CookingSystem
         private GameMode activeMode = GameMode.CampaignDay;
         private int activeDay = 1;
         private DayShiftConfig activeDayConfig;
+        private bool isTimeOfDayShiftMode;
+        private TimeOfDay activeTimeOfDay = TimeOfDay.Breakfast;
+        private TimeOfDayShiftDefinition activeTimeOfDayConfig;
+        private TimeOfDay? newlyUnlockedTimeOfDayShift;
 
         private float remainingTime;
         private float elapsedEndlessSeconds;
@@ -206,6 +210,7 @@ namespace CookingSystem
         {
             Time.timeScale = 1f;
             ProgressionConfig.EndEndlessRun();
+            RecipeDatabase.ActiveTimeOfDayShift = null;
             if (guidedTutorial != null)
             {
                 guidedTutorial.onTutorialCompleted -= HandleGuidedTutorialCompleted;
@@ -216,10 +221,14 @@ namespace CookingSystem
         {
             SaveData save = SaveSystem.GetOrCreateCurrent();
             activeMode = GameLaunchOptions.SelectedMode;
+            isTimeOfDayShiftMode = false;
+            activeTimeOfDayConfig = null;
+            newlyUnlockedTimeOfDayShift = null;
 
             if (activeMode == GameMode.Endless)
             {
                 ProgressionConfig.BeginEndlessRun();
+                RecipeDatabase.ActiveTimeOfDayShift = null;
                 activeDay = ProgressionConfig.TotalCampaignDays;
                 livesRemaining = ProgressionConfig.EndlessMaxLives;
                 elapsedEndlessSeconds = 0f;
@@ -227,9 +236,28 @@ namespace CookingSystem
                 shiftCustomerQuota = 0;
                 nextEndlessDraftQuota = ProgressionConfig.EndlessDraftQuotaStep;
             }
+            else if (GameLaunchOptions.UseTimeOfDayShift ||
+                     (GameProgressionManager.HasInstance && GameProgressionManager.Instance.IsTimeOfDayShiftSessionActive))
+            {
+                ProgressionConfig.EndEndlessRun();
+                isTimeOfDayShiftMode = true;
+                activeTimeOfDay = GameLaunchOptions.UseTimeOfDayShift
+                    ? GameLaunchOptions.SelectedTimeOfDay
+                    : GameProgressionManager.Instance.ActiveShift;
+                activeTimeOfDayConfig = GameProgressionManager.EnsureCreated()?.GetShiftDefinition(activeTimeOfDay);
+
+                int tier = activeTimeOfDayConfig != null ? activeTimeOfDayConfig.pantryTier : ((int)activeTimeOfDay + 1);
+                activeDay = Mathf.Clamp(tier, 1, ProgressionConfig.TotalCampaignDays);
+                activeDayConfig = ProgressionConfig.GetDayConfig(activeDay);
+                levelDurationSeconds = activeTimeOfDayConfig != null ? activeTimeOfDayConfig.shiftDurationSeconds : activeDayConfig.durationSeconds;
+                shiftCustomerQuota = activeTimeOfDayConfig != null ? activeTimeOfDayConfig.customerQuota : activeDayConfig.customerQuota;
+                remainingTime = levelDurationSeconds;
+                RecipeDatabase.ActiveTimeOfDayShift = activeTimeOfDay;
+            }
             else
             {
                 ProgressionConfig.EndEndlessRun();
+                RecipeDatabase.ActiveTimeOfDayShift = null;
                 int resolvedDay = GameLaunchOptions.SelectedDay > 0
                     ? GameLaunchOptions.SelectedDay
                     : save.currentDay;
@@ -246,7 +274,14 @@ namespace CookingSystem
         private void Start()
         {
             SaveData save = SaveSystem.GetOrCreateCurrent();
-            CustomerManager.Instance?.ConfigureForSession(activeMode, activeDay, save);
+            if (isTimeOfDayShiftMode)
+            {
+                CustomerManager.Instance?.ConfigureForShift(activeTimeOfDay, save);
+            }
+            else
+            {
+                CustomerManager.Instance?.ConfigureForSession(activeMode, activeDay, save);
+            }
 
             int unlockTier = activeMode == GameMode.Endless ? 3 : activeDay;
             GameSceneResponsiveLayout layout = FindAnyObjectByType<GameSceneResponsiveLayout>();
@@ -258,11 +293,18 @@ namespace CookingSystem
             isLevelActive = true;
             GameAudioManager.Instance?.PlayMusicForGameMode(activeMode);
 
-            if (activeMode == GameMode.CampaignDay && activeDay == 1 && guidedTutorial != null)
+            bool shouldRunTutorial = isTimeOfDayShiftMode
+                ? (activeTimeOfDay == TimeOfDay.Breakfast && !save.breakfastServingCompleted && guidedTutorial != null)
+                : (activeMode == GameMode.CampaignDay && activeDay == 1 && guidedTutorial != null);
+
+            if (shouldRunTutorial)
             {
                 guidedTutorial.BeginTutorial();
                 CustomerManager.Instance?.TrySpawnCustomer(forceTutorialMeal: true);
-                DishNotificationUI.Instance?.ShowNotification("Day 1 Guided Shift — Follow the 4-Step Guide! (Tap ? Help anytime)");
+                string guideHeader = isTimeOfDayShiftMode
+                    ? "Breakfast Guided Shift — Follow the 4-Step Guide! (Tap ? Help anytime)"
+                    : "Day 1 Guided Shift — Follow the 4-Step Guide! (Tap ? Help anytime)";
+                DishNotificationUI.Instance?.ShowNotification(guideHeader);
             }
             else
             {
@@ -346,9 +388,19 @@ namespace CookingSystem
             isPauseMenuOpen = true;
             if (pauseShiftSubtitleText != null)
             {
-                pauseShiftSubtitleText.text = activeMode == GameMode.Endless
-                    ? $"Endless Rush  |  Kitchen Rank {ProgressionConfig.EndlessKitchenRank}/{ProgressionConfig.EndlessMaxKitchenRank}  |  Lives: {livesRemaining}/3"
-                    : $"Day {activeDay}/3: {activeDayConfig.shiftTitle}  |  Orders: {customersCompletedCount}/{shiftCustomerQuota}";
+                if (activeMode == GameMode.Endless)
+                {
+                    pauseShiftSubtitleText.text = $"Endless Rush  |  Kitchen Rank {ProgressionConfig.EndlessKitchenRank}/{ProgressionConfig.EndlessMaxKitchenRank}  |  Lives: {livesRemaining}/3";
+                }
+                else if (isTimeOfDayShiftMode)
+                {
+                    string shiftLabel = activeTimeOfDayConfig != null ? activeTimeOfDayConfig.shiftDisplayName : activeTimeOfDay.ToString();
+                    pauseShiftSubtitleText.text = $"{shiftLabel} Shift  |  Orders: {customersCompletedCount}/{shiftCustomerQuota}";
+                }
+                else
+                {
+                    pauseShiftSubtitleText.text = $"Day {activeDay}/3: {activeDayConfig.shiftTitle}  |  Orders: {customersCompletedCount}/{shiftCustomerQuota}";
+                }
             }
             if (pauseModalRoot != null) pauseModalRoot.SetActive(true);
             SyncTimeScale();
@@ -467,6 +519,13 @@ namespace CookingSystem
             if (activeMode == GameMode.Endless)
             {
                 DishNotificationUI.Instance?.ShowNotification("Endless Rush! 3 Lives & Full 12-Ingredient Pantry!");
+            }
+            else if (isTimeOfDayShiftMode)
+            {
+                string shiftLabel = activeTimeOfDayConfig != null ? activeTimeOfDayConfig.shiftDisplayName : activeTimeOfDay.ToString();
+                string menuLine = activeTimeOfDayConfig != null ? activeTimeOfDayConfig.GetMenuPreviewLine() : string.Empty;
+                DishNotificationUI.Instance?.ShowNotification(
+                    $"{shiftLabel} Serving Open — Serve {shiftCustomerQuota} Customers! ({menuLine})");
             }
             else if (activeDay == 2)
             {
@@ -683,6 +742,16 @@ namespace CookingSystem
                     save.highestDayCleared = Mathf.Max(save.highestDayCleared, activeDay);
                     GameLaunchOptions.LastClearedDay = activeDay;
 
+                    if (isTimeOfDayShiftMode)
+                    {
+                        bool wasEndlessAlreadyUnlocked = save.endlessModeUnlocked;
+                        GameProgressionManager.EnsureCreated()?.MarkActiveShiftServingCompleted(out newlyUnlockedTimeOfDayShift);
+                        if (activeTimeOfDay == TimeOfDay.Dinner && !wasEndlessAlreadyUnlocked)
+                        {
+                            newlyUnlockedEndless = true;
+                        }
+                    }
+
                     if (activeDay >= ProgressionConfig.TotalCampaignDays)
                     {
                         if (!save.endlessModeUnlocked) newlyUnlockedEndless = true;
@@ -745,6 +814,32 @@ namespace CookingSystem
                     summaryTitleText.text = "Endless Shift Over — 3 Strikes!";
                     summaryTitleText.color = new Color(0.98f, 0.75f, 0.14f, 1f);
                 }
+                else if (isTimeOfDayShiftMode)
+                {
+                    string shiftLabel = activeTimeOfDayConfig != null ? activeTimeOfDayConfig.shiftDisplayName : activeTimeOfDay.ToString();
+                    if (completedQuota && newlyUnlockedTimeOfDayShift.HasValue)
+                    {
+                        summaryTitleText.text = $"{shiftLabel} Complete — {newlyUnlockedTimeOfDayShift.Value} Unlocked!";
+                        summaryTitleText.color = new Color(0.29f, 0.87f, 0.50f, 1f);
+                    }
+                    else if (completedQuota && activeTimeOfDay == TimeOfDay.Dinner)
+                    {
+                        summaryTitleText.text = newlyUnlockedEndless
+                            ? "Dinner Cleared — Endless Unlocked!"
+                            : "Dinner Shift Complete!";
+                        summaryTitleText.color = new Color(0.98f, 0.75f, 0.14f, 1f);
+                    }
+                    else if (completedQuota)
+                    {
+                        summaryTitleText.text = $"{shiftLabel} Shift Complete!";
+                        summaryTitleText.color = new Color(0.29f, 0.87f, 0.50f, 1f);
+                    }
+                    else
+                    {
+                        summaryTitleText.text = $"{shiftLabel} Shift — Failed";
+                        summaryTitleText.color = new Color(0.97f, 0.44f, 0.44f, 1f);
+                    }
+                }
                 else if (completedQuota && activeDay >= ProgressionConfig.TotalCampaignDays)
                 {
                     summaryTitleText.text = newlyUnlockedEndless
@@ -766,11 +861,23 @@ namespace CookingSystem
 
             if (summaryBreakdownText != null)
             {
-                summaryBreakdownText.text = activeMode == GameMode.Endless
-                    ? $"Time Survived: {FormatTime(elapsedEndlessSeconds)}   |   Rush Tier Reached: Lv {currentEndlessTier + 1}"
-                    : (completedQuota
+                if (activeMode == GameMode.Endless)
+                {
+                    summaryBreakdownText.text = $"Time Survived: {FormatTime(elapsedEndlessSeconds)}   |   Rush Tier Reached: Lv {currentEndlessTier + 1}";
+                }
+                else if (isTimeOfDayShiftMode)
+                {
+                    string shiftLabel = activeTimeOfDayConfig != null ? activeTimeOfDayConfig.shiftDisplayName : activeTimeOfDay.ToString();
+                    summaryBreakdownText.text = completedQuota
+                        ? $"{shiftLabel} Serving Cleared   |   Time Bonus: +{timeBonus} pts ({FormatTime(remainingTime)} left)"
+                        : $"{shiftLabel} Shift   |   Serve {shiftCustomerQuota} customers to clear & unlock the next shift";
+                }
+                else
+                {
+                    summaryBreakdownText.text = completedQuota
                         ? $"Day {activeDay}: {activeDayConfig.shiftTitle}   |   Time Bonus: +{timeBonus} pts ({FormatTime(remainingTime)} left)"
-                        : $"Day {activeDay}: {activeDayConfig.shiftTitle}   |   Reach {shiftCustomerQuota} customers to clear the shift");
+                        : $"Day {activeDay}: {activeDayConfig.shiftTitle}   |   Reach {shiftCustomerQuota} customers to clear the shift";
+                }
             }
 
             // 4 Visual Stat Badges
@@ -807,16 +914,35 @@ namespace CookingSystem
             }
             if (upgradeShopButtonLabel != null && showUpgradeShop)
             {
-                upgradeShopButtonLabel.text = activeDay >= ProgressionConfig.TotalCampaignDays
-                    ? "Upgrade Shop (Endless)"
-                    : "Upgrade Shop (+1 SP)";
+                if (isTimeOfDayShiftMode)
+                {
+                    upgradeShopButtonLabel.text = newlyUnlockedTimeOfDayShift.HasValue
+                        ? $"Continue ({newlyUnlockedTimeOfDayShift.Value} Unlocked)"
+                        : "Select Time of Day";
+                }
+                else
+                {
+                    upgradeShopButtonLabel.text = activeDay >= ProgressionConfig.TotalCampaignDays
+                        ? "Upgrade Shop (Endless)"
+                        : "Upgrade Shop (+1 SP)";
+                }
             }
 
             if (playAgainButtonLabel != null)
             {
-                playAgainButtonLabel.text = activeMode == GameMode.Endless
-                    ? "Play Again"
-                    : (completedQuota ? $"Replay Day {activeDay}" : $"Retry Day {activeDay}");
+                if (activeMode == GameMode.Endless)
+                {
+                    playAgainButtonLabel.text = "Play Again";
+                }
+                else if (isTimeOfDayShiftMode)
+                {
+                    string shiftLabel = activeTimeOfDayConfig != null ? activeTimeOfDayConfig.shiftDisplayName : activeTimeOfDay.ToString();
+                    playAgainButtonLabel.text = completedQuota ? $"Replay {shiftLabel}" : $"Retry {shiftLabel}";
+                }
+                else
+                {
+                    playAgainButtonLabel.text = completedQuota ? $"Replay Day {activeDay}" : $"Retry Day {activeDay}";
+                }
             }
 
             bool showEndlessLeaderboard = activeMode == GameMode.Endless;
@@ -914,6 +1040,12 @@ namespace CookingSystem
         {
             Time.timeScale = 1f;
             ProgressionConfig.EndEndlessRun();
+            if (isTimeOfDayShiftMode)
+            {
+                GameProgressionManager.EnsureCreated()?.ReturnToShiftSelectScene();
+                return;
+            }
+
             GameLaunchOptions.LoadFromSave = true;
             LoadingBridge.LoadScene(UpgradeShopSceneName, loadFromSave: true);
         }
@@ -923,6 +1055,12 @@ namespace CookingSystem
             Time.timeScale = 1f;
             GameLaunchOptions.SelectedMode = activeMode;
             GameLaunchOptions.SelectedDay = activeMode == GameMode.CampaignDay ? activeDay : 0;
+            GameLaunchOptions.UseTimeOfDayShift = isTimeOfDayShiftMode;
+            if (isTimeOfDayShiftMode)
+            {
+                GameLaunchOptions.SelectedTimeOfDay = activeTimeOfDay;
+                RecipeDatabase.ActiveTimeOfDayShift = activeTimeOfDay;
+            }
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 
@@ -930,6 +1068,7 @@ namespace CookingSystem
         {
             Time.timeScale = 1f;
             ProgressionConfig.EndEndlessRun();
+            GameProgressionManager.EnsureCreated()?.EndServingSessionContext();
             SceneManager.LoadScene("mainmenuscene");
         }
 
@@ -943,6 +1082,11 @@ namespace CookingSystem
                     dayModeBadgeText.text = kr >= ProgressionConfig.EndlessMaxKitchenRank
                         ? $"Rank {kr}/{ProgressionConfig.EndlessMaxKitchenRank} MAX"
                         : $"Kitchen Rank {kr}/{ProgressionConfig.EndlessMaxKitchenRank}";
+                }
+                else if (isTimeOfDayShiftMode)
+                {
+                    string shiftLabel = activeTimeOfDayConfig != null ? activeTimeOfDayConfig.shiftDisplayName : activeTimeOfDay.ToString();
+                    dayModeBadgeText.text = $"{shiftLabel} Shift";
                 }
                 else
                 {

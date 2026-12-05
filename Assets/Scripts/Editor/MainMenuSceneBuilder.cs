@@ -210,12 +210,17 @@ namespace CookingSystem.EditorTools
             Stretch(menuGroup);
             CanvasGroup menuCanvasGroup = GetOrAdd<CanvasGroup>(menuGroup.gameObject);
 
-            Button startButton = AdoptMenuButton(canvasRect, menuGroup, "start", "StartCookingButton", -8f, 72f);
+            Button startButton = AdoptMenuButton(canvasRect, menuGroup, "start", "StartCookingButton", -36f, 72f);
             Button endlessButton = AdoptOrCreateEndlessButton(menuGroup, startButton, -92f, 72f, out TMP_Text endlessTitleLbl, out TMP_Text endlessStatusLbl);
             Button leaderboardButton = AdoptOrCreateMenuSubButton(menuGroup, startButton, "LeaderboardButton", "Leaderboard", -176f, 72f);
-            Button settingsButton = AdoptMenuButton(canvasRect, menuGroup, "settings", "SettingsButton", -260f, 72f);
-            Button creditsButton = AdoptMenuButton(canvasRect, menuGroup, "credits", "CreditsButton", -344f, 72f);
-            Button exitButton = AdoptMenuButton(canvasRect, menuGroup, "exit", "ExitButton", -428f, 72f);
+            Button settingsButton = AdoptMenuButton(canvasRect, menuGroup, "settings", "SettingsButton", -132f, 72f);
+            Button creditsButton = AdoptMenuButton(canvasRect, menuGroup, "credits", "CreditsButton", -228f, 72f);
+            Button exitButton = AdoptMenuButton(canvasRect, menuGroup, "exit", "ExitButton", -324f, 72f);
+
+            // Archive Endless Mode & Leaderboards for future additions (hidden in Demo Showcase)
+            if (endlessButton != null) endlessButton.gameObject.SetActive(false);
+            if (endlessStatusLbl != null) endlessStatusLbl.gameObject.SetActive(false);
+            if (leaderboardButton != null) leaderboardButton.gameObject.SetActive(false);
 
             if (startButton == null || settingsButton == null || exitButton == null)
             {
@@ -247,7 +252,7 @@ namespace CookingSystem.EditorTools
             if (buttonsProp != null)
             {
                 buttonsProp.ClearArray();
-                Button[] orderedButtons = new[] { startButton, endlessButton, leaderboardButton, settingsButton, creditsButton, exitButton };
+                Button[] orderedButtons = new[] { startButton, settingsButton, creditsButton, exitButton };
                 for (int i = 0; i < orderedButtons.Length; i++)
                 {
                     if (orderedButtons[i] != null)
@@ -316,7 +321,7 @@ namespace CookingSystem.EditorTools
             SetRef(so, "cancelOverwriteButton", overwrite.Cancel);
             SetRef(so, "confirmQuitButton", quit.Confirm);
             SetRef(so, "cancelQuitButton", quit.Cancel);
-            so.FindProperty("gameplaySceneName").stringValue = "gamescene";
+            so.FindProperty("gameplaySceneName").stringValue = "KarinderyaTwoPhaseScene";
             so.FindProperty("loadingSceneName").stringValue = "loadingscreen";
             so.FindProperty("leaderboardSceneName").stringValue = "leaderboardscene";
             so.FindProperty("useLoadingScreen").boolValue = true;
@@ -338,8 +343,7 @@ namespace CookingSystem.EditorTools
             CanvasScaler scaler = GetOrAdd<CanvasScaler>(canvas.gameObject);
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         }
 
         private static Button AdoptMenuButton(Transform canvas, RectTransform menuGroup, string oldName, string newName, float anchoredY, float buttonHeight = 88f)
@@ -541,39 +545,7 @@ namespace CookingSystem.EditorTools
 
         public static void EnsureEndlessMenuUpgraded()
         {
-            if (Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode) return;
-            if (!System.IO.File.Exists(BuildSceneListSetup.MainMenuScenePath)) return;
-
-            Scene active = SceneManager.GetActiveScene();
-            if (active.IsValid() && active.isLoaded && active.path == BuildSceneListSetup.MainMenuScenePath)
-            {
-                if (active.isDirty) return;
-                bool hasUpgrades = active.GetRootGameObjects().Any(r =>
-                    r.transform.Find("MainMenuGroup/EndlessModeButton") != null &&
-                    r.transform.Find("MainMenuGroup/LeaderboardButton") != null &&
-                    r.transform.Find("PopupLayer/SettingsPopup/Window/SfxVolumeRow") != null);
-                if (!hasUpgrades && Build(active))
-                {
-                    EditorSceneManager.SaveScene(active);
-                    Debug.Log("[MainMenuSceneBuilder] Upgraded mainmenuscene.unity with Endless, Leaderboard, and Music/SFX volume sliders.");
-                }
-                return;
-            }
-
-            string raw = System.IO.File.ReadAllText(BuildSceneListSetup.MainMenuScenePath);
-            if (!raw.Contains("EndlessModeButton") || !raw.Contains("LeaderboardButton") || !raw.Contains("SfxVolumeRow"))
-            {
-                Scene menuScene = EditorSceneManager.OpenScene(BuildSceneListSetup.MainMenuScenePath, OpenSceneMode.Additive);
-                if (menuScene.IsValid() && Build(menuScene))
-                {
-                    EditorSceneManager.SaveScene(menuScene);
-                    Debug.Log("[MainMenuSceneBuilder] Upgraded mainmenuscene.unity in background with Music/SFX volume sliders.");
-                }
-                if (menuScene.IsValid())
-                {
-                    EditorSceneManager.CloseScene(menuScene, true);
-                }
-            }
+            // Endless Mode & Leaderboards are archived for future additions; keep Main Menu clean for Demo Showcase.
         }
 
         #endregion
@@ -888,9 +860,15 @@ namespace CookingSystem.EditorTools
         {
             RectTransform rect = CreateRect(name, parent);
             TextMeshProUGUI tmp = rect.gameObject.AddComponent<TextMeshProUGUI>();
-            if (font != null) tmp.font = font;
+            TMP_FontAsset bodyFallback = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+            TMP_FontAsset chosen = fontSize >= 30f ? (font ?? bodyFallback) : (bodyFallback ?? font);
+            if (chosen != null) tmp.font = chosen;
             tmp.text = text;
-            tmp.fontSize = fontSize;
+            float boosted = Mathf.Max(fontSize, 22f);
+            tmp.fontSize = boosted;
+            tmp.enableAutoSizing = true;
+            tmp.fontSizeMax = boosted;
+            tmp.fontSizeMin = Mathf.Max(15f, boosted * 0.62f);
             tmp.color = color;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.raycastTarget = false;
@@ -1367,20 +1345,24 @@ namespace CookingSystem.EditorTools
         {
             LoadingScenePath,
             MainMenuScenePath,
-            "Assets/Scenes/gamescene.unity",
+            "Assets/Scenes/ShiftSelectScene.unity",
+            "Assets/Scenes/KarinderyaTwoPhaseScene.unity",
             "Assets/Scenes/UpgradeShopScene.unity",
-            "Assets/Scenes/leaderboardscene.unity",
             "Assets/Scenes/creditsscene.unity",
         };
+
+        private const string RetiredLegacyGameScenePath = "Assets/Scenes/gamescene.unity";
 
         static BuildSceneListSetup()
         {
             EditorApplication.delayCall += () =>
             {
                 SanitizePlayerSettings();
+                bool hasRetiredScene = EditorBuildSettings.scenes.Any(s =>
+                    string.Equals(s.path, RetiredLegacyGameScenePath, System.StringComparison.OrdinalIgnoreCase));
                 bool missingSceneInBuildList = DefaultScenePaths.Any(p =>
                     System.IO.File.Exists(p) && !EditorBuildSettings.scenes.Any(s => s.path == p));
-                if (EditorBuildSettings.scenes.Length == 0 || missingSceneInBuildList)
+                if (EditorBuildSettings.scenes.Length == 0 || missingSceneInBuildList || hasRetiredScene)
                 {
                     AddGameScenes();
                 }
@@ -1422,6 +1404,10 @@ namespace CookingSystem.EditorTools
             SanitizePlayerSettings();
             var scenes = EditorBuildSettings.scenes.ToList();
             bool changed = false;
+
+            int removedRetired = scenes.RemoveAll(s =>
+                string.Equals(s.path, RetiredLegacyGameScenePath, System.StringComparison.OrdinalIgnoreCase));
+            if (removedRetired > 0) changed = true;
 
             foreach (string path in DefaultScenePaths)
             {

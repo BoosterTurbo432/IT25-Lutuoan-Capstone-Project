@@ -14,18 +14,14 @@ namespace CookingSystem
     {
         public const string DefaultLoadingScene = "loadingscreen";
         public const string DefaultMainMenuScene = "mainmenuscene";
-        public const string DefaultGameplayScene = "gamescene";
+        public const string DefaultShiftSelectScene = "ShiftSelectScene";
+        public const string DefaultGameplayScene = "KarinderyaTwoPhaseScene";
 
         /// <summary>
         /// Destination scene to be loaded by the loading screen.
-        /// Defaults to "gamescene" in Editor play mode so direct testing of loadingscreen loads the gameplay scene.
-        /// Defaults to "mainmenuscene" on cold boot in standalone player builds.
+        /// Defaults to "mainmenuscene" on cold boot so Loading Screen -> Main Menu works identically in Editor and builds.
         /// </summary>
-#if UNITY_EDITOR
-        public static string TargetSceneName { get; set; } = DefaultGameplayScene;
-#else
         public static string TargetSceneName { get; set; } = DefaultMainMenuScene;
-#endif
 
         /// <summary>
         /// True when the loading screen is executing the cold game boot into the main menu.
@@ -98,11 +94,7 @@ namespace CookingSystem
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
-#if UNITY_EDITOR
-            TargetSceneName = DefaultGameplayScene;
-#else
             TargetSceneName = DefaultMainMenuScene;
-#endif
             CustomStatusMessage = null;
         }
     }

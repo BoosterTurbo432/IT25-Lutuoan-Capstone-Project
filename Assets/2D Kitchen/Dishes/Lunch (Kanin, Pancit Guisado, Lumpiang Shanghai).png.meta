@@ -1,0 +1,366 @@
+fileFormatVersion: 2
+guid: 2a39e90ce99594e469af9db93aa035d2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5413179041697839247
+    second: Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_0
+  - first:
+      213: -3027245281781445644
+    second: Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_1
+  - first:
+      213: 1372294889953000590
+    second: Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_2
+  - first:
+      213: 7409222684757320279
+    second: Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_3
+  - first:
+      213: 8558778339611217774
+    second: Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_4
+  - first:
+      213: -3881982250128856026
+    second: Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_5
+  - first:
+      213: 5886057741306943627
+    second: Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_6
+  - first:
+      213: -2113116195120755626
+    second: Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_7
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_0
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 324
+        width: 128
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f883dfd78a97f1b40800000000000000
+      internalID: 5413179041697839247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_1
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 308
+        width: 184
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fb807b84701df5d0800000000000000
+      internalID: -3027245281781445644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_2
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 300
+        width: 200
+        height: 104
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8c7bb28eee5b0310800000000000000
+      internalID: 1372294889953000590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_3
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 172
+        width: 144
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 752e9baa6c8d2d660800000000000000
+      internalID: 7409222684757320279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_4
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 160
+        width: 184
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6f85d3bd83e6c670800000000000000
+      internalID: 8558778339611217774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_5
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 150
+        width: 200
+        height: 104
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62ca2bc06bd602ac0800000000000000
+      internalID: -3881982250128856026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_6
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 36
+        width: 123
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b88d90e745a7fa150800000000000000
+      internalID: 5886057741306943627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_7
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 12
+        width: 184
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65cc3bc2404bca2e0800000000000000
+      internalID: -2113116195120755626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_0: 5413179041697839247
+      Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_1: -3027245281781445644
+      Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_2: 1372294889953000590
+      Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_3: 7409222684757320279
+      Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_4: 8558778339611217774
+      Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_5: -3881982250128856026
+      Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_6: 5886057741306943627
+      Lunch (Kanin, Pancit Guisado, Lumpiang Shanghai)_7: -2113116195120755626
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -57,9 +57,17 @@ namespace CookingSystem.UI
         [SerializeField] private Button confirmQuitButton;
         [SerializeField] private Button cancelQuitButton;
 
+        [Header("Archived Modes (Reserved for Future Additions)")]
+        [Tooltip("When true, Endless Mode is archived/hidden from the Main Menu UI while keeping its code intact for future updates.")]
+        [SerializeField] private bool archiveEndlessMode = true;
+        [Tooltip("When true, Leaderboards are archived/hidden from the Main Menu UI while keeping scene/scripts intact for future updates.")]
+        [SerializeField] private bool archiveLeaderboard = true;
+
         [Header("Scene Loading")]
-        [Tooltip("Scene loaded by New Game / Load Save. Must be added to the Build Profile scene list.")]
-        [SerializeField] private string gameplaySceneName = "gamescene";
+        [Tooltip("Shift & Time-of-Day selection scene loaded by Start Game (New Game / Load Save).")]
+        [SerializeField] private string shiftSelectSceneName = "ShiftSelectScene";
+        [Tooltip("Primary Two-Phase Karinderya gameplay scene.")]
+        [SerializeField] private string gameplaySceneName = "KarinderyaTwoPhaseScene";
         [Tooltip("Dedicated loading screen scene for smooth transitions. If empty or not loadable, loads gameplay scene directly.")]
         [SerializeField] private string loadingSceneName = "loadingscreen";
         [SerializeField] private string leaderboardSceneName = "leaderboardscene";
@@ -122,6 +130,8 @@ namespace CookingSystem.UI
             // Browsers can't be closed by Application.Quit, so hide the Exit button entirely.
             if (exitButton != null) exitButton.gameObject.SetActive(false);
 #endif
+
+            ApplyArchivedModesAndReflowMenu();
         }
 
         private void Start()
@@ -194,29 +204,38 @@ namespace CookingSystem.UI
                 return;
             }
 
+            GameProgressionManager.EnsureCreated()?.LoadPersistedProgress();
             GameLaunchOptions.SelectedMode = GameMode.CampaignDay;
             GameLaunchOptions.SelectedDay = 0;
-            LoadGameplayScene(true);
+            LoadingBridge.CustomStatusMessage = "Loading Your Carinderia Shifts...";
+            LoadTargetScene(shiftSelectSceneName, loadFromSave: true);
         }
 
         public void StartEndlessMode()
         {
-            if (isLoadingScene || !CanLoadGameplayScene()) return;
+            // Archived for future updates — do not launch while archiveEndlessMode is enabled.
+            if (archiveEndlessMode)
+            {
+                RefreshEndlessAvailability();
+                return;
+            }
+            if (isLoadingScene || !CanLoadScene(gameplaySceneName)) return;
             if (!SaveSystem.TryLoad(out SaveData save) || !save.endlessModeUnlocked)
             {
                 RefreshEndlessAvailability();
                 return;
             }
 
+            GameProgressionManager.EnsureCreated()?.EndServingSessionContext();
             GameLaunchOptions.SelectedMode = GameMode.Endless;
             GameLaunchOptions.SelectedDay = 0;
-            LoadingBridge.CustomStatusMessage = "Entering Endless Rush...";
-            LoadGameplayScene(true);
+            LoadingBridge.CustomStatusMessage = "Entering Lutoan Two-Phase Mode...";
+            LoadTargetScene(gameplaySceneName, loadFromSave: true);
         }
 
         public void OpenLeaderboard()
         {
-            if (isLoadingScene) return;
+            if (archiveLeaderboard || isLoadingScene) return;
             if (Application.CanStreamedLevelBeLoaded(leaderboardSceneName))
             {
                 SceneManager.LoadScene(leaderboardSceneName);
@@ -338,8 +357,86 @@ namespace CookingSystem.UI
 
         #region Play Configuration
 
+        private void ApplyArchivedModesAndReflowMenu()
+        {
+            if (archiveEndlessMode)
+            {
+                if (endlessModeButton != null)
+                {
+                    endlessModeButton.interactable = false;
+                    endlessModeButton.gameObject.SetActive(false);
+                }
+                if (endlessStatusLabel != null)
+                {
+                    endlessStatusLabel.gameObject.SetActive(false);
+                }
+                HideChildByName("EndlessModeButton");
+                HideChildByName("EndlessStatusLabel");
+            }
+
+            if (archiveLeaderboard)
+            {
+                if (leaderboardButton != null)
+                {
+                    leaderboardButton.interactable = false;
+                    leaderboardButton.gameObject.SetActive(false);
+                }
+                HideChildByName("LeaderboardButton");
+            }
+
+            // Reflow remaining visible menu buttons cleanly with zero empty gaps for Demo Showcase
+            if (archiveEndlessMode || archiveLeaderboard)
+            {
+                Button[] ordered = { startCookingButton, endlessModeButton, leaderboardButton, settingsButton, creditsButton, exitButton };
+                float y = -36f;
+                const float stepY = 96f;
+                for (int i = 0; i < ordered.Length; i++)
+                {
+                    Button btn = ordered[i];
+                    if (btn == null || !btn.gameObject.activeSelf) continue;
+                    RectTransform rt = btn.transform as RectTransform;
+                    if (rt != null)
+                    {
+                        rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, y);
+                        y -= stepY;
+                    }
+                }
+
+                if (panRightIntro != null && !panRightIntro.IsIntroPlaying && !panRightIntro.HasFinished)
+                {
+                    panRightIntro.RecordRestingPositions();
+                }
+            }
+        }
+
+        private void HideChildByName(string childName)
+        {
+            if (mainMenuGroup == null) return;
+            Transform found = mainMenuGroup.transform.Find(childName);
+            if (found != null) found.gameObject.SetActive(false);
+        }
+
         private void RefreshEndlessAvailability()
         {
+            if (archiveEndlessMode || archiveLeaderboard)
+            {
+                ApplyArchivedModesAndReflowMenu();
+            }
+
+            if (archiveEndlessMode)
+            {
+                return;
+            }
+
+            if (endlessModeButton != null && !endlessModeButton.gameObject.activeSelf)
+            {
+                endlessModeButton.gameObject.SetActive(true);
+            }
+            if (endlessStatusLabel != null && !endlessStatusLabel.gameObject.activeSelf)
+            {
+                endlessStatusLabel.gameObject.SetActive(true);
+            }
+
             bool unlocked = SaveSystem.TryPeek(out SaveData save) && save.endlessModeUnlocked;
 
             if (endlessModeButton != null)
@@ -375,11 +472,14 @@ namespace CookingSystem.UI
             RefreshEndlessAvailability();
         }
 
-        private static string DescribeSave(SaveData save)
+        private string DescribeSave(SaveData save)
         {
-            string description = save.endlessModeUnlocked
-                ? $"Day {save.currentDay}  |  SP: {save.skillPoints}  |  Endless Unlocked"
-                : $"Day {save.currentDay}/3  |  SP: {save.skillPoints}";
+            int clearedShifts = (save.breakfastServingCompleted ? 1 : 0)
+                              + (save.lunchServingCompleted ? 1 : 0)
+                              + (save.dinnerServingCompleted ? 1 : 0);
+            string description = (!archiveEndlessMode && save.endlessModeUnlocked)
+                ? $"Shifts: {clearedShifts}/3  |  Endless Unlocked"
+                : $"Shifts Cleared: {clearedShifts}/3  |  Best Score: {save.highScore:N0}";
             if (save.TryGetLastSavedLocalTime(out DateTime savedAt))
             {
                 description += $"  |  Saved {savedAt:MMM d, h:mm tt}";
@@ -390,30 +490,33 @@ namespace CookingSystem.UI
 
         private void BeginNewGame()
         {
-            if (isLoadingScene || !CanLoadGameplayScene()) return;
+            if (isLoadingScene || !CanLoadScene(shiftSelectSceneName)) return;
 
-            // Create the save slot right away so "Load Save" is available next time.
+            // Create the fresh save slot and reset shift unlocks so Breakfast is ready and Lunch/Dinner are locked.
             SaveSystem.StartNewGame();
+            GameProgressionManager.EnsureCreated()?.ResetAllProgression();
             SaveSystem.Save();
 
             GameLaunchOptions.SelectedMode = GameMode.CampaignDay;
             GameLaunchOptions.SelectedDay = 1;
-            LoadGameplayScene(false);
+            LoadingBridge.CustomStatusMessage = "Opening Time of Day Selection...";
+            LoadTargetScene(shiftSelectSceneName, loadFromSave: false);
         }
 
-        private bool CanLoadGameplayScene()
+        private bool CanLoadScene(string sceneName)
         {
-            if (Application.CanStreamedLevelBeLoaded(gameplaySceneName)) return true;
+            if (string.IsNullOrEmpty(sceneName)) return false;
+            if (Application.CanStreamedLevelBeLoaded(sceneName)) return true;
 #if UNITY_EDITOR
-            if (System.IO.File.Exists($"Assets/Scenes/{gameplaySceneName}.unity")) return true;
+            if (System.IO.File.Exists($"Assets/Scenes/{sceneName}.unity")) return true;
 #endif
 
-            Debug.LogError($"[MainMenuManager] Scene '{gameplaySceneName}' can't be loaded. " +
+            Debug.LogError($"[MainMenuManager] Scene '{sceneName}' can't be loaded. " +
                            "Add it to File > Build Profiles > Scene List.", this);
             return false;
         }
 
-        private void LoadGameplayScene(bool loadFromSave)
+        private void LoadTargetScene(string targetScene, bool loadFromSave)
         {
             if (isLoadingScene) return;
 
@@ -433,18 +536,18 @@ namespace CookingSystem.UI
 #endif
             if (canUseLoadingScreen)
             {
-                LoadingBridge.LoadSceneAsync(gameplaySceneName, loadFromSave, loadingSceneName);
+                LoadingBridge.LoadSceneAsync(targetScene, loadFromSave, loadingSceneName);
             }
             else
             {
-                if (!CanLoadGameplayScene())
+                if (!CanLoadScene(targetScene))
                 {
                     isLoadingScene = false;
                     RefreshMainMenuInteractivity();
                     return;
                 }
 
-                SceneManager.LoadSceneAsync(gameplaySceneName);
+                SceneManager.LoadSceneAsync(targetScene);
             }
         }
 

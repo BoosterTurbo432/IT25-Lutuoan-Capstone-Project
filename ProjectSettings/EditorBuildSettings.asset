@@ -12,9 +12,12 @@ EditorBuildSettings:
     path: Assets/Scenes/mainmenuscene.unity
     guid: 493aea47ed58aa24ebc1b6eadc292eb2
   - enabled: 1
-    path: Assets/Scenes/gamescene.unity
-    guid: b16d19be6044cfc47838d9c33a0acbc8
+    path: Assets/Scenes/ShiftSelectScene.unity
+    guid: 440c97e9270ca494fb872ef70bc51418
   - enabled: 1
+    path: Assets/Scenes/KarinderyaTwoPhaseScene.unity
+    guid: 87145269168c7c7418fde5b294983fe9
+  - enabled: 0
     path: Assets/Scenes/leaderboardscene.unity
     guid: b538393feaeb719438ee1764bd104fc9
   - enabled: 1

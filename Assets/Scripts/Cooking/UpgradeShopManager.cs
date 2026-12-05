@@ -1,4 +1,5 @@
 using System;
+using CookingSystem.Audio;
 using CookingSystem.Core.Responsive;
 using TMPro;
 using UnityEngine;
@@ -10,7 +11,7 @@ namespace CookingSystem
     [Serializable]
     public class UpgradeCardRefs
     {
-        public KitchenUpgradeId upgradeId;
+        public KarinderyaUpgradeId upgradeId;
         public TMP_Text statusBadgeText;
         public TMP_Text statsText;
         public Button upgradeButton;
@@ -26,9 +27,9 @@ namespace CookingSystem
     }
 
     /// <summary>
-    /// Drives UpgradeShopScene for the 3-Day Demo:
-    /// No upgrade ranks or tiers — unlocking any of the 3 active cards immediately grants
-    /// its full maxed-out bonus for the rest of the demo run.
+    /// Drives UpgradeShopScene for Lutoan's Two-Phase Karinderya Mode:
+    /// 6 active upgrades (3 Kitchen Phase + 3 Serving Phase), 1 Skill Point per unlock,
+    /// funded by 1-3 Star ratings earned from completing the 24-Dish Serving Mode quota.
     /// </summary>
     public class UpgradeShopManager : MonoBehaviour
     {
@@ -38,10 +39,10 @@ namespace CookingSystem
         [SerializeField] private TMP_Text saveSummaryText;
         [SerializeField] private TMP_Text feedbackBannerText;
 
-        [Header("3 Active Demo Upgrade Cards (Instant Full Bonus)")]
+        [Header("6 Active Two-Phase Karinderya Upgrade Cards")]
         [SerializeField] private UpgradeCardRefs[] upgradeCards;
 
-        [Header("3 Locked Preview Upgrade Cards")]
+        [Header("Optional Legacy Preview Cards (Unused in Reworked Shop)")]
         [SerializeField] private LockedUpgradeCardRefs[] lockedCards;
 
         [Header("Soon in Full Version Popup")]
@@ -64,6 +65,7 @@ namespace CookingSystem
         [SerializeField] private RectTransform footerBarRect;
 
         private SaveData activeSave;
+        private GameProgressionManager progression;
         private ViewportOrientation? appliedOrientation;
 
         private void OnEnable()
@@ -99,7 +101,7 @@ namespace CookingSystem
                     UpgradeCardRefs card = upgradeCards[i];
                     if (card != null && card.upgradeButton != null)
                     {
-                        KitchenUpgradeId capturedId = card.upgradeId;
+                        KarinderyaUpgradeId capturedId = card.upgradeId;
                         card.upgradeButton.onClick.AddListener(() => HandleUnlockUpgrade(capturedId));
                     }
                 }
@@ -120,6 +122,7 @@ namespace CookingSystem
 
         private void Start()
         {
+            Time.timeScale = 1f;
             if (SaveSystem.Current != null)
             {
                 activeSave = SaveSystem.Current;
@@ -133,11 +136,15 @@ namespace CookingSystem
                 activeSave = SaveSystem.StartNewGame();
             }
 
+            progression = GameProgressionManager.EnsureCreated();
+            progression?.LoadPersistedProgress();
+
+            int sp = progression != null ? progression.SkillPoints : (activeSave != null ? activeSave.skillPoints : 0);
             if (feedbackBannerText != null)
             {
-                feedbackBannerText.text = activeSave.skillPoints > 0
-                    ? $"You have {activeSave.skillPoints} Skill Point(s)! Pick any card to unlock its FULL maxed bonus!"
-                    : "Your unlocked kitchen bonuses stay active for the rest of the 3-Day Demo.";
+                feedbackBannerText.text = sp > 0
+                    ? $"You have {sp} Skill Point(s)! Pick any Kitchen or Serving upgrade (1 SP each)!"
+                    : "Earn 1–3 Stars per shift (24-Dish Quota) to unlock Kitchen & Serving upgrades!";
             }
 
             RefreshUI();
@@ -175,39 +182,43 @@ namespace CookingSystem
             }
         }
 
-        private void HandleUnlockUpgrade(KitchenUpgradeId id)
+        private void HandleUnlockUpgrade(KarinderyaUpgradeId id)
         {
-            if (activeSave == null) return;
+            if (progression == null) progression = GameProgressionManager.EnsureCreated();
+            if (progression == null) return;
 
-            if (!ProgressionConfig.TryUnlockDemoUpgrade(activeSave, id))
+            if (!progression.TryPurchaseKarinderyaUpgrade(id))
             {
+                GameAudioManager.Instance?.PlayNotSatisfied();
                 if (feedbackBannerText != null)
                 {
-                    feedbackBannerText.text = ProgressionConfig.IsDemoUpgradeUnlocked(activeSave, id)
-                        ? $"{ProgressionConfig.GetUpgradeDisplayName(id)} is already unlocked at full strength!"
-                        : "No Skill Points left! Clear a day or Reset Build to swap upgrades.";
+                    feedbackBannerText.text = progression.IsKarinderyaUpgradeUnlocked(id)
+                        ? $"{GameProgressionManager.GetKarinderyaUpgradeDisplayName(id)} is already unlocked!"
+                        : "Not enough Skill Points! Earn Stars by completing a shift's 24-Dish Quota, or Reset Build.";
                 }
                 return;
             }
 
-            SaveSystem.Save();
+            GameAudioManager.Instance?.PlaySatisfied();
             if (feedbackBannerText != null)
             {
-                feedbackBannerText.text = $"Unlocked {ProgressionConfig.GetUpgradeDisplayName(id)} — Full Maxed Bonus Active!";
+                feedbackBannerText.text = $"Unlocked {GameProgressionManager.GetKarinderyaUpgradeDisplayName(id)} — Active across all shifts!";
             }
             RefreshUI();
         }
 
         private void HandleResetUpgrades()
         {
-            if (activeSave == null) return;
-            int refunded = ProgressionConfig.RefundAllUpgrades(activeSave);
+            if (progression == null) progression = GameProgressionManager.EnsureCreated();
+            if (progression == null) return;
+
+            int refunded = progression.RefundAllKarinderyaUpgrades();
             if (refunded > 0)
             {
-                SaveSystem.Save();
+                GameAudioManager.Instance?.PlayClick();
                 if (feedbackBannerText != null)
                 {
-                    feedbackBannerText.text = $"Refunded {refunded} Skill Point(s). Pick any full-bonus upgrade!";
+                    feedbackBannerText.text = $"Refunded {refunded} Skill Point(s)! Pick any Kitchen or Serving upgrade.";
                 }
             }
             RefreshUI();
@@ -215,85 +226,58 @@ namespace CookingSystem
 
         private void HandleNextShift()
         {
-            SaveSystem.Save();
-
-            if (IsReadyForEndless())
-            {
-                GameLaunchOptions.SelectedMode = GameMode.Endless;
-                GameLaunchOptions.SelectedDay = 0;
-                LoadingBridge.CustomStatusMessage = "Launching Endless Rush (Roguelike Draft)...";
-            }
-            else
-            {
-                int nextDay = Mathf.Clamp(activeSave.currentDay, 1, ProgressionConfig.TotalCampaignDays);
-                GameLaunchOptions.SelectedMode = GameMode.CampaignDay;
-                GameLaunchOptions.SelectedDay = nextDay;
-                LoadingBridge.CustomStatusMessage = $"Preparing Day {nextDay} Shift...";
-            }
-
-            LoadingBridge.LoadScene("gamescene", loadFromSave: true);
+            GameAudioManager.Instance?.PlayClick();
+            progression?.PersistProgress();
+            LoadingBridge.CustomStatusMessage = "Returning to Select Shift...";
+            LoadingBridge.LoadScene(GameProgressionManager.ShiftSelectSceneName, loadFromSave: true);
         }
 
         private void HandleMainMenu()
         {
-            SaveSystem.Save();
-            SceneManager.LoadScene("mainmenuscene");
-        }
-
-        private bool IsReadyForEndless()
-        {
-            if (activeSave == null) return false;
-            return activeSave.endlessModeUnlocked &&
-                   (GameLaunchOptions.LastClearedDay >= ProgressionConfig.TotalCampaignDays || activeSave.highestDayCleared >= ProgressionConfig.TotalCampaignDays);
+            GameAudioManager.Instance?.PlayClick();
+            progression?.PersistProgress();
+            SceneManager.LoadScene(LoadingBridge.DefaultMainMenuScene);
         }
 
         private void RefreshUI()
         {
-            if (activeSave == null) return;
+            if (progression == null) progression = GameProgressionManager.EnsureCreated();
+            activeSave = SaveSystem.Current ?? activeSave;
+            int sp = progression != null ? progression.SkillPoints : 0;
+            int totalStars = progression != null ? progression.GetTotalStarsEarned() : 0;
+            int unlockedCount = progression != null ? progression.GetUnlockedKarinderyaUpgradeCount() : 0;
+            int completedShifts = progression != null ? progression.GetCompletedShiftCount() : 0;
 
             if (subtitleText != null)
             {
-                if (IsReadyForEndless())
-                {
-                    subtitleText.text = "Day 3 Cleared! Endless Mode Unlocked — Draft Upgrades Live to Kitchen Rank 5!";
-                }
-                else
-                {
-                    int nextDay = Mathf.Clamp(activeSave.currentDay, 1, ProgressionConfig.TotalCampaignDays);
-                    DayShiftConfig cfg = ProgressionConfig.GetDayConfig(nextDay);
-                    subtitleText.text = $"Up Next: Day {nextDay}/3 — {cfg.shiftTitle} (Quota: {cfg.customerQuota} Customers)";
-                }
+                subtitleText.text = $"Top Row: Kitchen Phase Upgrades  •  Bottom Row: Serving Phase Upgrades  ({unlockedCount}/6 Active)";
             }
 
             if (skillPointsText != null)
             {
-                skillPointsText.text = $"Skill Points: {activeSave.skillPoints}";
+                skillPointsText.text = $"Skill Points: {sp} SP";
             }
 
             if (saveSummaryText != null)
             {
-                saveSummaryText.text = $"Dishes Served: {activeSave.dishesServed}  |  Best Score: {activeSave.highScore}";
+                int dishes = activeSave != null ? activeSave.dishesServed : 0;
+                saveSummaryText.text = $"Stars: {totalStars}/9  |  Shifts Cleared: {completedShifts}/3  |  Dishes Served: {dishes}";
             }
 
-            int totalUnlocked = (activeSave.prepMasteryLevel > 0 ? 1 : 0)
-                              + (activeSave.fastBurnerLevel > 0 ? 1 : 0)
-                              + (activeSave.hospitalityLevel > 0 ? 1 : 0);
             if (resetUpgradesButton != null)
             {
-                resetUpgradesButton.interactable = totalUnlocked > 0;
+                resetUpgradesButton.interactable = unlockedCount > 0;
             }
 
             if (nextShiftButtonLabel != null)
             {
-                if (IsReadyForEndless())
+                nextShiftButtonLabel.text = completedShifts switch
                 {
-                    nextShiftButtonLabel.text = "Start Endless Mode";
-                }
-                else
-                {
-                    int nextDay = Mathf.Clamp(activeSave.currentDay, 1, ProgressionConfig.TotalCampaignDays);
-                    nextShiftButtonLabel.text = $"Start Day {nextDay}";
-                }
+                    0 => "Select Shift (Almusal)",
+                    1 => "Select Shift (Tanghalian Unlocked!)",
+                    2 => "Select Shift (Hapunan Unlocked!)",
+                    _ => "Select Shift (All Shifts Unlocked)"
+                };
             }
 
             if (upgradeCards == null) return;
@@ -302,48 +286,34 @@ namespace CookingSystem
                 UpgradeCardRefs card = upgradeCards[i];
                 if (card == null) continue;
 
-                bool isUnlocked = ProgressionConfig.IsDemoUpgradeUnlocked(activeSave, card.upgradeId);
+                bool isUnlocked = progression != null && progression.IsKarinderyaUpgradeUnlocked(card.upgradeId);
 
                 if (card.statusBadgeText != null)
                 {
                     card.statusBadgeText.text = isUnlocked
-                        ? "<color=#4ADE80>ACTIVE — FULL MAX BONUS</color>"
-                        : (activeSave.skillPoints > 0
-                            ? "<color=#FDE047>READY TO UNLOCK (1 SP)</color>"
-                            : "<color=#94A3B8>NEEDS 1 SKILL POINT</color>");
+                        ? "<color=#4ADE80>UNLOCKED — ACTIVE</color>"
+                        : (sp > 0
+                            ? "<color=#FDE047>AVAILABLE (1 SP)</color>"
+                            : "<color=#CBD5E1>NEEDS 1 SKILL POINT</color>");
                 }
 
                 if (card.statsText != null)
                 {
-                    card.statsText.text = BuildInstantMaxBonusSummary(card.upgradeId, isUnlocked);
+                    card.statsText.text = GameProgressionManager.GetKarinderyaUpgradeSummary(card.upgradeId, isUnlocked);
                 }
 
                 if (card.upgradeButton != null)
                 {
-                    card.upgradeButton.interactable = !isUnlocked && activeSave.skillPoints > 0;
+                    card.upgradeButton.interactable = !isUnlocked && sp > 0;
                 }
 
                 if (card.upgradeButtonLabel != null)
                 {
                     card.upgradeButtonLabel.text = isUnlocked
-                        ? "Unlocked (Active)"
-                        : (activeSave.skillPoints > 0 ? "Unlock Full Bonus (1 SP)" : "Need 1 SP");
+                        ? "Active ✓"
+                        : (sp > 0 ? "Unlock (1 SP)" : "Need 1 SP");
                 }
             }
-        }
-
-        private static string BuildInstantMaxBonusSummary(KitchenUpgradeId id, bool unlocked)
-        {
-            string tag = unlocked ? "<color=#4ADE80>Active Bonus:</color> " : "<color=#FDE047>Instant Max Bonus:</color> ";
-            return id switch
-            {
-                KitchenUpgradeId.PrepMastery =>
-                    $"{tag}64% Sweet Spot  |  76% Cursor Speed\nEffortless Chop & Mix precision for the entire demo!",
-                KitchenUpgradeId.FastBurner =>
-                    $"{tag}2.3s Cook Time  |  6.8s Fire Grace\nBlazing fast pots & pans with extra burn protection!",
-                _ =>
-                    $"{tag}136% Patience  |  +4.5s Freeze  |  +30% Tips\nHappier diners and bigger cash rewards all shift!"
-            };
         }
 
         private static Vector2 GetReferenceResolutionForOrientation(ViewportOrientation orientation)
@@ -362,31 +332,31 @@ namespace CookingSystem
 
             if (mainPanelRect != null)
             {
-                mainPanelRect.sizeDelta = portrait ? new Vector2(1020f, 1800f) : new Vector2(1760f, 980f);
+                mainPanelRect.sizeDelta = portrait ? new Vector2(1020f, 1820f) : new Vector2(1820f, 1010f);
             }
             if (headerBarRect != null)
             {
-                headerBarRect.anchoredPosition = portrait ? new Vector2(0f, 776f) : new Vector2(0f, 394f);
-                headerBarRect.sizeDelta = portrait ? new Vector2(940f, 190f) : new Vector2(1660f, 134f);
+                headerBarRect.anchoredPosition = portrait ? new Vector2(0f, 770f) : new Vector2(0f, 396f);
+                headerBarRect.sizeDelta = portrait ? new Vector2(950f, 210f) : new Vector2(1710f, 158f);
             }
             if (cardsRowRect != null)
             {
-                cardsRowRect.anchoredPosition = portrait ? new Vector2(0f, -16f) : new Vector2(0f, -10f);
-                cardsRowRect.sizeDelta = portrait ? new Vector2(940f, 1280f) : new Vector2(1660f, 650f);
+                cardsRowRect.anchoredPosition = portrait ? new Vector2(0f, -20f) : new Vector2(0f, -18f);
+                cardsRowRect.sizeDelta = portrait ? new Vector2(950f, 1280f) : new Vector2(1710f, 654f);
 
                 GridLayoutGroup glg = cardsRowRect.GetComponent<GridLayoutGroup>();
                 if (glg != null)
                 {
                     glg.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
                     glg.constraintCount = portrait ? 2 : 3;
-                    glg.cellSize = portrait ? new Vector2(456f, 410f) : new Vector2(536f, 314f);
-                    glg.spacing = portrait ? new Vector2(22f, 22f) : new Vector2(24f, 20f);
+                    glg.cellSize = portrait ? new Vector2(464f, 412f) : new Vector2(554f, 316f);
+                    glg.spacing = portrait ? new Vector2(20f, 20f) : new Vector2(24f, 22f);
                 }
             }
             if (footerBarRect != null)
             {
-                footerBarRect.anchoredPosition = portrait ? new Vector2(0f, -792f) : new Vector2(0f, -412f);
-                footerBarRect.sizeDelta = portrait ? new Vector2(940f, 130f) : new Vector2(1660f, 84f);
+                footerBarRect.anchoredPosition = portrait ? new Vector2(0f, -792f) : new Vector2(0f, -422f);
+                footerBarRect.sizeDelta = portrait ? new Vector2(950f, 130f) : new Vector2(1710f, 84f);
             }
         }
     }

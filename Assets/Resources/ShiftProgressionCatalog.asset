@@ -1,0 +1,153 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: ShiftProgressionCatalog
+  m_EditorClassIdentifier: Assembly-CSharp:CookingSystem:ShiftProgressionCatalog
+  shifts:
+  - shift: 0
+    shiftDisplayName: Breakfast
+    subtitle: Morning Silog & Brewed Coffee
+    pantryTier: 1
+    shiftDurationSeconds: 210
+    customerQuota: 5
+    initialSpawnDelay: 2
+    spawnInterval: 14
+    basePatienceSeconds: 85
+    mealOnlyWeight: 0.6
+    drinkOnlyWeight: 0.25
+    allowDrinkOrders: 1
+    themeAccentColor: {r: 0.96, g: 0.68, b: 0.24, a: 1}
+    dishes:
+    - dishId: breakfast_fried_rice
+      displayName: Fried Rice
+      prepActionLabel: Prepare Fried Rice
+      category: 0
+      linkedRecipeId: shift_breakfast_fried_rice
+      linkedDrinkType: 0
+      prepInstructions: Toss garlic rice in the hot pan until fragrant and golden.
+      placeholderIcon: {fileID: 0}
+    - dishId: breakfast_sarciadong_itlog
+      displayName: Sarciadong Itlog
+      prepActionLabel: Prepare Sarciadong Itlog
+      category: 0
+      linkedRecipeId: shift_breakfast_sarciadong_itlog
+      linkedDrinkType: 0
+      prepInstructions: Simmer sweet tomatoes and fold in beaten eggs for savory sarciado.
+      placeholderIcon: {fileID: 0}
+    - dishId: breakfast_longganisa
+      displayName: Longganisa
+      prepActionLabel: Prepare Longganisa
+      category: 0
+      linkedRecipeId: shift_breakfast_longganisa
+      linkedDrinkType: 0
+      prepInstructions: Caramelize garlicky Filipino sausages in the pan until glossy.
+      placeholderIcon: {fileID: 0}
+    - dishId: breakfast_coffee_section
+      displayName: Coffee Section
+      prepActionLabel: Prepare Coffee Section
+      category: 1
+      linkedRecipeId: 
+      linkedDrinkType: 1
+      prepInstructions: Brew fresh barako coffee and stock the morning drink dispenser.
+      placeholderIcon: {fileID: 0}
+  - shift: 1
+    shiftDisplayName: Lunch
+    subtitle: Midday Carinderia Favorites & Juice
+    pantryTier: 2
+    shiftDurationSeconds: 210
+    customerQuota: 7
+    initialSpawnDelay: 1.8
+    spawnInterval: 11.5
+    basePatienceSeconds: 74
+    mealOnlyWeight: 0.5
+    drinkOnlyWeight: 0.25
+    allowDrinkOrders: 1
+    themeAccentColor: {r: 0.24, g: 0.76, b: 0.46, a: 1}
+    dishes:
+    - dishId: lunch_rice
+      displayName: Rice
+      prepActionLabel: Prepare Rice
+      category: 0
+      linkedRecipeId: shift_lunch_rice
+      linkedDrinkType: 0
+      prepInstructions: Rinse and steam a fresh kaldero of fluffy white rice.
+      placeholderIcon: {fileID: 0}
+    - dishId: lunch_pancit_guisado
+      displayName: Pancit Guisado
+      prepActionLabel: Prepare Pancit Guisado
+      category: 0
+      linkedRecipeId: shift_lunch_pancit_guisado
+      linkedDrinkType: 0
+      prepInstructions: Stir-fry noodles with savory aromatics and crisp garden greens.
+      placeholderIcon: {fileID: 0}
+    - dishId: lunch_lumpia
+      displayName: Lumpia
+      prepActionLabel: Prepare Lumpia
+      category: 0
+      linkedRecipeId: shift_lunch_lumpia
+      linkedDrinkType: 0
+      prepInstructions: Roll seasoned pork-veggie filling tight and fry until crispy golden.
+      placeholderIcon: {fileID: 0}
+    - dishId: lunch_juice_section
+      displayName: Juice Section
+      prepActionLabel: Prepare Juice Section
+      category: 1
+      linkedRecipeId: 
+      linkedDrinkType: 2
+      prepInstructions: Chill fresh berry and calamansi juice dispensers for the lunch rush.
+      placeholderIcon: {fileID: 0}
+  - shift: 2
+    shiftDisplayName: Dinner
+    subtitle: Hearty Evening Ulam & Hot Sinigang
+    pantryTier: 3
+    shiftDurationSeconds: 210
+    customerQuota: 9
+    initialSpawnDelay: 1.5
+    spawnInterval: 9.5
+    basePatienceSeconds: 66
+    mealOnlyWeight: 1
+    drinkOnlyWeight: 0
+    allowDrinkOrders: 0
+    themeAccentColor: {r: 0.42, g: 0.48, b: 0.92, a: 1}
+    dishes:
+    - dishId: dinner_rice
+      displayName: Rice
+      prepActionLabel: Prepare Rice
+      category: 0
+      linkedRecipeId: shift_dinner_rice
+      linkedDrinkType: 0
+      prepInstructions: Steam a full evening batch of warm rice for dinner ulam.
+      placeholderIcon: {fileID: 0}
+    - dishId: dinner_adobo
+      displayName: Adobo
+      prepActionLabel: Prepare Adobo
+      category: 0
+      linkedRecipeId: shift_dinner_adobo
+      linkedDrinkType: 0
+      prepInstructions: Braise tender pork in soy sauce, vinegar, garlic, and bay leaves.
+      placeholderIcon: {fileID: 0}
+    - dishId: dinner_bicol_express
+      displayName: Bicol Express
+      prepActionLabel: Prepare Bicol Express
+      category: 0
+      linkedRecipeId: shift_dinner_bicol_express
+      linkedDrinkType: 0
+      prepInstructions: Simmer pork strips with spicy peppers and rich creamy coconut sauce.
+      placeholderIcon: {fileID: 0}
+    - dishId: dinner_sinigang_soup
+      displayName: Sinigang Soup Section
+      prepActionLabel: Prepare Sinigang Soup Section
+      category: 0
+      linkedRecipeId: shift_dinner_sinigang_soup
+      linkedDrinkType: 0
+      prepInstructions: Simmer sour tamarind broth with pork, tomatoes, and leafy vegetables.
+      placeholderIcon: {fileID: 0}

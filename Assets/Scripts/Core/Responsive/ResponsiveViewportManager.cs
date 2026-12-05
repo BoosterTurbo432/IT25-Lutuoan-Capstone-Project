@@ -223,12 +223,16 @@ namespace CookingSystem.Core.Responsive
                 scaler.referenceResolution = targetReference;
                 scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
-                ApplyAutoScaleTypography(canvas);
+                ApplyAutoScaleTypography(canvas, profile);
             }
         }
 
-        private static void ApplyAutoScaleTypography(Canvas canvas)
+        private static void ApplyAutoScaleTypography(Canvas canvas, ViewportProfile profile)
         {
+            bool compactScreen = profile.deviceType == DeviceFormFactor.Mobile || Mathf.Min(profile.width, profile.height) <= 900;
+            float readableMaxFloor = compactScreen ? 22f : 20f;
+            float readableMinFloor = compactScreen ? 14f : 13f;
+
             TextMeshProUGUI[] labels = canvas.GetComponentsInChildren<TextMeshProUGUI>(true);
             for (int i = 0; i < labels.Length; i++)
             {
@@ -239,13 +243,12 @@ namespace CookingSystem.Core.Responsive
                 float maxPt = tmp.enableAutoSizing && tmp.fontSizeMax > 0f ? tmp.fontSizeMax : tmp.fontSize;
                 if (maxPt <= 0f) continue;
 
+                float boostedMax = Mathf.Max(maxPt, readableMaxFloor);
                 tmp.enableAutoSizing = true;
-                tmp.fontSizeMax = maxPt;
-                float clampedMin = Mathf.Clamp(maxPt * 0.52f, 9f, maxPt);
-                if (tmp.fontSizeMin <= 0f || tmp.fontSizeMin > maxPt)
-                {
-                    tmp.fontSizeMin = clampedMin;
-                }
+                tmp.fontSizeMax = boostedMax;
+
+                float targetMin = Mathf.Clamp(Mathf.Max(tmp.fontSizeMin, readableMinFloor), readableMinFloor, boostedMax);
+                tmp.fontSizeMin = Mathf.Min(targetMin, boostedMax * 0.78f);
             }
         }
 
