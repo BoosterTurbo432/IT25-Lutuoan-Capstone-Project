@@ -9,6 +9,21 @@ using UnityEngine.UI;
 
 namespace CookingSystem.KarinderyaMode
 {
+    [Serializable]
+    public class CustomerOrderRowUI
+    {
+        public GameObject rowRoot;
+        public GameObject emptyMask;
+        public Image rowCardTint;
+        public Image itemIcon;
+        public TMP_Text titleText;
+        public TMP_Text subtitleText;
+        public Image categoryPillBg;
+        public TMP_Text categoryPillText;
+        public Image checkCircleBg;
+        public Image checkMarkIcon;
+    }
+
     /// <summary>
     /// Diner Dash-inspired customer seat for Phase 2 Serving Mode with all proven legacy CustomerSlotUI mechanics migrated:
     /// - Cropped half-body customer portraits & clear Filipino order bubbles
@@ -27,6 +42,10 @@ namespace CookingSystem.KarinderyaMode
         [SerializeField] private GameObject customerContentRoot;
         [SerializeField] private Image portraitImage;
         [SerializeField] private TMP_Text customerNameText;
+        [Header("Remade 3-Row Order Card (Customer Order.png)")]
+        [SerializeField] private CustomerOrderRowUI[] orderRows;
+
+        [Header("Legacy Fallback Fields (Optional)")]
         [SerializeField] private TMP_Text orderDishesText;
         [SerializeField] private TMP_Text orderDrinkText;
         [SerializeField] private Image[] orderDishIcons;
@@ -50,6 +69,9 @@ namespace CookingSystem.KarinderyaMode
 
         private readonly List<KarinderyaRecipeEntry> orderedDishes = new List<KarinderyaRecipeEntry>();
         private KarinderyaDrinkId orderedDrink = KarinderyaDrinkId.None;
+        private readonly string[] rowItemRecipeIds = new string[3];
+        private readonly KarinderyaDrinkId[] rowItemDrinks = new KarinderyaDrinkId[3];
+        private readonly bool[] rowLastCheckedState = new bool[3];
         private bool isOccupied;
         private bool isLeaving;
         private bool receivedDrinkBoost;
@@ -197,6 +219,7 @@ namespace CookingSystem.KarinderyaMode
             }
 
             if (seatBackground != null) seatBackground.color = new Color(0.22f, 0.16f, 0.12f, 0.90f);
+            PopulateStructuredOrderRows();
             RefreshPatienceUI(paused: false);
 
             // Lively customer entrance pop-in so seats feel alive rather than still images!
@@ -340,6 +363,233 @@ namespace CookingSystem.KarinderyaMode
             }
         }
 
+        public void UpdateTrayCheckmarks(ServingTrayAssemblyStation tray)
+        {
+            if (orderRows == null || orderRows.Length == 0) return;
+
+            var stagedDishIds = new List<string>();
+            var stagedDrinks = new List<KarinderyaDrinkId>();
+            if (tray != null)
+            {
+                for (int i = 0; i < tray.PlatedDishes.Count; i++)
+                {
+                    if (tray.PlatedDishes[i] != null) stagedDishIds.Add(tray.PlatedDishes[i].recipeId);
+                }
+                for (int i = 0; i < tray.StagedDrinks.Count; i++)
+                {
+                    stagedDrinks.Add(tray.StagedDrinks[i]);
+                }
+            }
+
+            for (int r = 0; r < orderRows.Length && r < 3; r++)
+            {
+                CustomerOrderRowUI row = orderRows[r];
+                if (row == null || row.rowRoot == null || !row.rowRoot.activeSelf) continue;
+
+                bool matched = false;
+                if (!string.IsNullOrEmpty(rowItemRecipeIds[r]))
+                {
+                    int idx = stagedDishIds.IndexOf(rowItemRecipeIds[r]);
+                    if (idx >= 0)
+                    {
+                        matched = true;
+                        stagedDishIds.RemoveAt(idx);
+                    }
+                }
+                else if (rowItemDrinks[r] != KarinderyaDrinkId.None)
+                {
+                    int idx = stagedDrinks.IndexOf(rowItemDrinks[r]);
+                    if (idx >= 0)
+                    {
+                        matched = true;
+                        stagedDrinks.RemoveAt(idx);
+                    }
+                }
+
+                if (row.checkCircleBg != null)
+                {
+                    row.checkCircleBg.color = matched
+                        ? new Color(0.11f, 0.64f, 0.34f, 1f)
+                        : new Color(0.86f, 0.90f, 0.94f, 0.01f);
+                }
+                if (row.checkMarkIcon != null)
+                {
+                    row.checkMarkIcon.enabled = matched;
+                }
+
+                if (matched && !rowLastCheckedState[r] && row.checkCircleBg != null)
+                {
+                    KarinderyaUIJuice.PunchScale(this, row.checkCircleBg.transform, 0.28f, 0.22f);
+                }
+                rowLastCheckedState[r] = matched;
+            }
+        }
+
+        private void PopulateStructuredOrderRows()
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                rowItemRecipeIds[i] = null;
+                rowItemDrinks[i] = KarinderyaDrinkId.None;
+                rowLastCheckedState[i] = false;
+            }
+
+            if (orderRows == null || orderRows.Length == 0) return;
+
+            int rowCursor = 0;
+            for (int i = 0; i < orderedDishes.Count && rowCursor < orderRows.Length && rowCursor < 3; i++)
+            {
+                KarinderyaRecipeEntry dish = orderedDishes[i];
+                if (dish == null) continue;
+
+                rowItemRecipeIds[rowCursor] = dish.recipeId;
+                GetDishBadgeStyle(dish, out string tagText, out Color tagColor, out Color titleColor, out Color cardTint);
+                ApplyOrderRow(
+                    orderRows[rowCursor],
+                    active: true,
+                    icon: dish.dishIcon,
+                    title: dish.dishName,
+                    subtitle: string.IsNullOrEmpty(dish.englishHint) ? "Karinderya Dish" : dish.englishHint,
+                    tagLabel: tagText,
+                    tagBgColor: tagColor,
+                    titleColor: titleColor,
+                    rowTintColor: cardTint);
+                rowCursor++;
+            }
+
+            if (orderedDrink != KarinderyaDrinkId.None && rowCursor < orderRows.Length && rowCursor < 3)
+            {
+                rowItemDrinks[rowCursor] = orderedDrink;
+                Sprite drinkSpr = orderedDrink switch
+                {
+                    KarinderyaDrinkId.Kape => kapeOrderSprite,
+                    KarinderyaDrinkId.Kalamansi => kalamansiOrderSprite,
+                    KarinderyaDrinkId.Berry => berryOrderSprite,
+                    _ => null
+                };
+                GetDrinkBadgeStyle(orderedDrink, out string drinkTitle, out string drinkSub, out string tagText, out Color tagColor, out Color titleColor, out Color cardTint);
+                ApplyOrderRow(
+                    orderRows[rowCursor],
+                    active: true,
+                    icon: drinkSpr,
+                    title: drinkTitle,
+                    subtitle: drinkSub,
+                    tagLabel: tagText,
+                    tagBgColor: tagColor,
+                    titleColor: titleColor,
+                    rowTintColor: cardTint);
+                rowCursor++;
+            }
+
+            while (rowCursor < orderRows.Length)
+            {
+                ApplyOrderRow(orderRows[rowCursor], active: false, null, string.Empty, string.Empty, string.Empty, Color.clear, Color.black, Color.clear);
+                rowCursor++;
+            }
+        }
+
+        private static void ApplyOrderRow(
+            CustomerOrderRowUI row,
+            bool active,
+            Sprite icon,
+            string title,
+            string subtitle,
+            string tagLabel,
+            Color tagBgColor,
+            Color titleColor,
+            Color rowTintColor)
+        {
+            if (row == null) return;
+            if (row.rowRoot != null) row.rowRoot.SetActive(active);
+            if (row.emptyMask != null) row.emptyMask.SetActive(!active);
+            if (!active) return;
+
+            if (row.rowCardTint != null) row.rowCardTint.color = rowTintColor;
+            if (row.itemIcon != null)
+            {
+                row.itemIcon.sprite = icon;
+                row.itemIcon.enabled = icon != null;
+                row.itemIcon.color = Color.white;
+                row.itemIcon.preserveAspect = true;
+            }
+            if (row.titleText != null)
+            {
+                row.titleText.text = title;
+                row.titleText.color = titleColor;
+            }
+            if (row.subtitleText != null)
+            {
+                row.subtitleText.text = subtitle;
+            }
+            if (row.categoryPillBg != null) row.categoryPillBg.color = tagBgColor;
+            if (row.categoryPillText != null) row.categoryPillText.text = tagLabel;
+            if (row.checkCircleBg != null) row.checkCircleBg.color = new Color(0.86f, 0.90f, 0.94f, 0.01f);
+            if (row.checkMarkIcon != null) row.checkMarkIcon.enabled = false;
+        }
+
+        private static void GetDishBadgeStyle(KarinderyaRecipeEntry dish, out string tag, out Color tagColor, out Color titleColor, out Color rowTint)
+        {
+            if (dish.usesRiceCookerStation || dish.dishName.Equals("Kanin", StringComparison.OrdinalIgnoreCase))
+            {
+                tag = "RICE";
+                tagColor = new Color(0.85f, 0.50f, 0.08f, 1f);
+                titleColor = new Color(0.32f, 0.16f, 0.05f, 1f);
+                rowTint = new Color(1f, 0.95f, 0.86f, 0.42f);
+                return;
+            }
+            if (dish.requiredCookware == KarinderyaCookware.Kaldero)
+            {
+                tag = "POT";
+                tagColor = new Color(0.11f, 0.62f, 0.38f, 1f);
+                titleColor = new Color(0.28f, 0.14f, 0.05f, 1f);
+                rowTint = new Color(1f, 0.94f, 0.86f, 0.42f);
+                return;
+            }
+
+            tag = "PAN";
+            tagColor = new Color(0.90f, 0.36f, 0.08f, 1f);
+            titleColor = new Color(0.34f, 0.14f, 0.05f, 1f);
+            rowTint = new Color(1f, 0.94f, 0.88f, 0.42f);
+        }
+
+        private static void GetDrinkBadgeStyle(
+            KarinderyaDrinkId drink,
+            out string title,
+            out string subtitle,
+            out string tag,
+            out Color tagColor,
+            out Color titleColor,
+            out Color rowTint)
+        {
+            if (drink == KarinderyaDrinkId.Kape)
+            {
+                title = "Hot Kape";
+                subtitle = "Brewed Coffee";
+                tag = "COFFEE";
+                tagColor = new Color(0.45f, 0.22f, 0.07f, 1f);
+                titleColor = new Color(0.14f, 0.18f, 0.26f, 1f);
+                rowTint = new Color(0.93f, 0.95f, 0.99f, 0.50f);
+                return;
+            }
+            if (drink == KarinderyaDrinkId.Berry)
+            {
+                title = "Berry Juice";
+                subtitle = "Cold Drink";
+                tag = "DRINK";
+                tagColor = new Color(0.16f, 0.42f, 0.92f, 1f);
+                titleColor = new Color(0.12f, 0.26f, 0.54f, 1f);
+                rowTint = new Color(0.90f, 0.95f, 1f, 0.50f);
+                return;
+            }
+
+            title = "Kalamansi";
+            subtitle = "Citrus Juice";
+            tag = "DRINK";
+            tagColor = new Color(0.12f, 0.58f, 0.34f, 1f);
+            titleColor = new Color(0.10f, 0.34f, 0.22f, 1f);
+            rowTint = new Color(0.91f, 0.98f, 0.93f, 0.50f);
+        }
+
         public bool TryServeFromTray(ServingTrayAssemblyStation tray)
         {
             if (!IsOccupied || tray == null || !tray.HasAnyItem) return false;
@@ -438,7 +688,7 @@ namespace CookingSystem.KarinderyaMode
 
         private void UpdateLivePatienceMoodEmoji()
         {
-            if (isShowingTempEmoji || isLeaving || emojiRoot == null) return;
+            if (isShowingTempEmoji || isLeaving || emojiRoot == null || !isActiveAndEnabled) return;
             float ratio = patienceTotal > 0f ? Mathf.Clamp01(patienceRemaining / patienceTotal) : 0f;
 
             if (ratio < 0.30f && ratio > 0f)
@@ -458,7 +708,7 @@ namespace CookingSystem.KarinderyaMode
 
         private void ShowTemporaryEmoji(Sprite sprite, float duration)
         {
-            if (emojiRoot == null || emojiImage == null || sprite == null) return;
+            if (!isActiveAndEnabled || emojiRoot == null || emojiImage == null || sprite == null) return;
             if (emojiRoutine != null) StopCoroutine(emojiRoutine);
             emojiRoutine = StartCoroutine(TempEmojiRoutine(sprite, duration));
         }
@@ -517,7 +767,16 @@ namespace CookingSystem.KarinderyaMode
             isShowingTempEmoji = false;
             if (matchGlowBorder != null) matchGlowBorder.enabled = false;
             if (emojiRoutine != null) { StopCoroutine(emojiRoutine); emojiRoutine = null; }
-            if (leaveRoutine != null) StopCoroutine(leaveRoutine);
+            if (leaveRoutine != null) { StopCoroutine(leaveRoutine); leaveRoutine = null; }
+
+            // Guard: when the 24th dish completes the shift quota, OnOrderServed immediately
+            // switches to the Results modal and deactivates Phase2_ServingModeRoot before BeginLeave runs.
+            if (!isActiveAndEnabled)
+            {
+                InitializeEmpty();
+                return;
+            }
+
             leaveRoutine = StartCoroutine(LeaveAfterReaction(reactionSprite));
         }
 

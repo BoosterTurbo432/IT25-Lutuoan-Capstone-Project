@@ -45,6 +45,9 @@ namespace CookingSystem.KarinderyaMode
         [SerializeField] private GameObject kapeFeaturedBadge;
         [SerializeField] private Button kalamansiDispenserButton;
         [SerializeField] private Button berryDispenserButton;
+        [SerializeField] private GameObject kapeIdleVisual;
+        [SerializeField] private GameObject kalamansiIdleVisual;
+        [SerializeField] private GameObject berryIdleVisual;
         [SerializeField] private UISpriteSheetAnimator kapePourAnimator;
         [SerializeField] private UISpriteSheetAnimator kalamansiPourAnimator;
         [SerializeField] private UISpriteSheetAnimator berryPourAnimator;
@@ -323,11 +326,12 @@ namespace CookingSystem.KarinderyaMode
 
         private void ConfigureDrinkDispenserForShift()
         {
-            // Coffee (Kape) is exclusively available in Serving Mode, and featured prominently in Almusal (Breakfast)
+            // Keep all 3 beverage dispenser appliances visible & interactive on the counter
+            // so the Coffee Machine + Twin Juice Dispenser look complete across all shifts.
             if (kapeDispenserButton != null) kapeDispenserButton.gameObject.SetActive(true);
             if (kapeFeaturedBadge != null) kapeFeaturedBadge.SetActive(activeShift == KarinderyaShift.Almusal);
             if (kalamansiDispenserButton != null) kalamansiDispenserButton.gameObject.SetActive(true);
-            if (berryDispenserButton != null) berryDispenserButton.gameObject.SetActive(activeShift != KarinderyaShift.Hapunan);
+            if (berryDispenserButton != null) berryDispenserButton.gameObject.SetActive(true);
         }
 
         private void HandleDisplayTrayClicked(int slotIndex)
@@ -367,6 +371,9 @@ namespace CookingSystem.KarinderyaMode
             pouringDrinkId = drink;
             pourElapsed = 0f;
             GameAudioManager.Instance?.PlayDrink();
+
+            GameObject idleVis = GetIdleVisual(drink);
+            if (idleVis != null) idleVis.SetActive(false);
 
             UISpriteSheetAnimator anim = GetPourAnimator(drink);
             if (anim != null)
@@ -412,12 +419,26 @@ namespace CookingSystem.KarinderyaMode
             if (kapePourAnimator != null) kapePourAnimator.StopAndHide();
             if (kalamansiPourAnimator != null) kalamansiPourAnimator.StopAndHide();
             if (berryPourAnimator != null) berryPourAnimator.StopAndHide();
+            if (kapeIdleVisual != null) kapeIdleVisual.SetActive(true);
+            if (kalamansiIdleVisual != null) kalamansiIdleVisual.SetActive(true);
+            if (berryIdleVisual != null) berryIdleVisual.SetActive(true);
             if (drinkPourProgressFill != null) drinkPourProgressFill.fillAmount = 0f;
             if (drinkPourStatusText != null)
             {
                 bool fastPour = GameProgressionManager.HasInstance && GameProgressionManager.Instance.IsKarinderyaUpgradeUnlocked(KarinderyaUpgradeId.FastDrinkPour);
-                drinkPourStatusText.text = fastPour ? "<color=#4ADE80>Turbo Pour Ready (0.35s)</color>" : "Tap a Drink to Pour";
+                drinkPourStatusText.text = fastPour ? "<color=#4ADE80>Turbo Pour Ready (0.35s)</color>" : "Tap a Dispenser to Pour";
             }
+        }
+
+        private GameObject GetIdleVisual(KarinderyaDrinkId drink)
+        {
+            return drink switch
+            {
+                KarinderyaDrinkId.Kape => kapeIdleVisual,
+                KarinderyaDrinkId.Kalamansi => kalamansiIdleVisual,
+                KarinderyaDrinkId.Berry => berryIdleVisual,
+                _ => null
+            };
         }
 
         private UISpriteSheetAnimator GetPourAnimator(KarinderyaDrinkId drink)
@@ -586,32 +607,26 @@ namespace CookingSystem.KarinderyaMode
             var result = new List<KarinderyaRecipeEntry>();
             if (availableDishes.Count == 0) return result;
 
-            // Every customer orders 1-2 shift dishes (+ optional drink) so every served order advances the 24-Dish Quota!
-            KarinderyaRecipeEntry primary = availableDishes[UnityEngine.Random.Range(0, availableDishes.Count)];
-            result.Add(primary);
+            var riceOptions = availableDishes.FindAll(d =>
+                d != null && (d.dishName.Equals("Kanin", StringComparison.OrdinalIgnoreCase) ||
+                              d.dishName.Equals("Sinangag", StringComparison.OrdinalIgnoreCase)));
+            var ulamOptions = availableDishes.FindAll(d =>
+                d != null && !d.dishName.Equals("Kanin", StringComparison.OrdinalIgnoreCase) &&
+                             !d.dishName.Equals("Sinangag", StringComparison.OrdinalIgnoreCase));
 
-            // 58% chance of a classic Filipino 2-dish Karinderya plate combo (e.g. Sinangag + Longganisa, or Kanin + Adobo)
-            if (availableDishes.Count >= 2 && UnityEngine.Random.value < 0.58f)
+            // 64% chance of a classic Filipino 2-dish Karinderya plate combo: Rice (Kanin OR Sinangag) + Ulam!
+            if (riceOptions.Count > 0 && ulamOptions.Count > 0 && UnityEngine.Random.value < 0.64f)
             {
-                // Prefer pairing Rice/Sinangag with an ulam!
-                KarinderyaRecipeEntry rice = availableDishes.Find(d =>
-                    d.dishName.Equals("Kanin", StringComparison.OrdinalIgnoreCase) ||
-                    d.dishName.Equals("Sinangag", StringComparison.OrdinalIgnoreCase));
-
-                if (rice != null && primary.recipeId != rice.recipeId)
-                {
-                    result.Insert(0, rice);
-                }
-                else
-                {
-                    var others = availableDishes.FindAll(d => d.recipeId != primary.recipeId);
-                    if (others.Count > 0)
-                    {
-                        result.Add(others[UnityEngine.Random.Range(0, others.Count)]);
-                    }
-                }
+                KarinderyaRecipeEntry chosenRice = riceOptions[UnityEngine.Random.Range(0, riceOptions.Count)];
+                KarinderyaRecipeEntry chosenUlam = ulamOptions[UnityEngine.Random.Range(0, ulamOptions.Count)];
+                result.Add(chosenRice);
+                result.Add(chosenUlam);
+                return result;
             }
 
+            // Otherwise single-dish order (including solo Plain Kanin, solo Sinangag, or solo Ulam for variety!)
+            KarinderyaRecipeEntry primary = availableDishes[UnityEngine.Random.Range(0, availableDishes.Count)];
+            result.Add(primary);
             return result;
         }
 
@@ -648,6 +663,7 @@ namespace CookingSystem.KarinderyaMode
             {
                 if (customerSeats[i] != null)
                 {
+                    customerSeats[i].UpdateTrayCheckmarks(servingTrayAssembly);
                     bool highlight = customerSeats[i].DoesTrayMatchOrder(servingTrayAssembly) ||
                                      customerSeats[i].CanAcceptHospitalityDrink(servingTrayAssembly);
                     customerSeats[i].SetMatchHighlight(highlight);

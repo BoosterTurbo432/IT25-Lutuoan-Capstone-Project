@@ -243,6 +243,14 @@ namespace CookingSystem.Core.Responsive
                 float maxPt = tmp.enableAutoSizing && tmp.fontSizeMax > 0f ? tmp.fontSizeMax : tmp.fontSize;
                 if (maxPt <= 0f) continue;
 
+                // Preserve intentionally compact pill/badge labels (e.g. "PAN", "POT", "COFFEE", "DRINK" pills)
+                // so they stay crisply centered inside small tag capsules without overflowing.
+                if (maxPt <= 14f)
+                {
+                    tmp.enableAutoSizing = true;
+                    continue;
+                }
+
                 float boostedMax = Mathf.Max(maxPt, readableMaxFloor);
                 tmp.enableAutoSizing = true;
                 tmp.fontSizeMax = boostedMax;

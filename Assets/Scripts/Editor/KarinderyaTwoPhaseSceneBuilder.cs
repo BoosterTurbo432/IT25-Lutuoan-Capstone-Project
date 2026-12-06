@@ -78,7 +78,7 @@ namespace CookingSystem.EditorTools
         private static Sprite cozyLabelBlueSprite;
         private static Sprite cozyFrameYellowSprite;
 
-        private const string MajorRevisionBuildPrefKey = "Lutoan.KarinderyaTwoPhase.AdaptiveReadableV8";
+        private const string MajorRevisionBuildPrefKey = "Lutoan.KarinderyaTwoPhase.RemadeCustomerOrderV10";
 
         static KarinderyaTwoPhaseSceneBuilder()
         {
@@ -175,10 +175,13 @@ namespace CookingSystem.EditorTools
             coffeeMachineSprite = SpriteSheetAssetConfigurator.LoadNamedSubSprite("Assets/2D Kitchen/Coffee Dispenser/Coffee.png", "_0")
                                   ?? kapeSprite;
             Sprite[] calFrames = SpriteSheetAssetConfigurator.LoadOrderedFrames("Calamansi.png");
-            kalamansiCupSprite = calFrames.Length > 0 ? calFrames[calFrames.Length - 1] : null;
+            kalamansiCupSprite = SpriteSheetAssetConfigurator.LoadNamedSubSprite("Assets/2D Kitchen/Drink Dispenser/2.png", "_1")
+                                 ?? (calFrames.Length > 0 ? calFrames[calFrames.Length - 1] : null);
             Sprite[] berFrames = SpriteSheetAssetConfigurator.LoadOrderedFrames("berry.png");
-            berryCupSprite = berFrames.Length > 0 ? berFrames[berFrames.Length - 1] : null;
-            orderBubbleSprite = SpriteSheetAssetConfigurator.LoadNamedSubSprite("Assets/2D Kitchen/Customer Order list.png", "_0")
+            berryCupSprite = SpriteSheetAssetConfigurator.LoadNamedSubSprite("Assets/2D Kitchen/Drink Dispenser/2.png", "_0")
+                             ?? (berFrames.Length > 0 ? berFrames[berFrames.Length - 1] : null);
+            orderBubbleSprite = SpriteSheetAssetConfigurator.LoadFirstSprite("Assets/2D Kitchen/Customer Order.png")
+                                ?? SpriteSheetAssetConfigurator.LoadNamedSubSprite("Assets/2D Kitchen/Customer Order list.png", "_0")
                                 ?? SpriteSheetAssetConfigurator.LoadFirstSprite("Assets/2D Kitchen/Customer Order list.png");
             bandehadoEmptySprite = SpriteSheetAssetConfigurator.LoadNamedSubSprite("Assets/2D Kitchen/Serving Tray/empty.png", "_0")
                                    ?? SpriteSheetAssetConfigurator.LoadFirstSprite("Assets/2D Kitchen/Serving Tray/empty.png");
@@ -434,7 +437,8 @@ namespace CookingSystem.EditorTools
             GameObject hudBar = CreateCozyPanel("TopHudBar", uiRoot, cozyWoodContainerSprite, Color.white, 0.55f);
             SetBox(hudBar.GetComponent<RectTransform>(), new Vector2(0f, 502f), new Vector2(1880f, 70f));
 
-            TMP_Text hudPhase = CreateText("PhaseBadgeText", hudBar.transform, "Select Shift to start Preppin & Cooking", 24f, 13f, FontStyles.Bold, new Color(1f, 0.90f, 0.52f, 1f), TextAlignmentOptions.Left);
+            TMP_Text hudPhase = CreateText("PhaseBadgeText", hudBar.transform, "Select Shift to start Preppin & Cooking", 22f, 14f, FontStyles.Bold, new Color(1f, 0.90f, 0.52f, 1f), TextAlignmentOptions.Left);
+            hudPhase.textWrappingMode = TextWrappingModes.NoWrap;
             SetBox(hudPhase.rectTransform, new Vector2(-655f, 0f), new Vector2(510f, 46f));
             mgrSo.FindProperty("hudPhaseBadgeText").objectReferenceValue = hudPhase;
 
@@ -1110,14 +1114,14 @@ namespace CookingSystem.EditorTools
             dispProp.arraySize = 4;
             for (int i = 0; i < 4; i++)
             {
-                GameObject dSlot = CreateCozyPanel($"DisplayTraySlot_{i + 1}", trayGrid.transform, cozySimpleWoodSprite, new Color(0.86f, 0.72f, 0.58f, 0.98f), 0.55f);
+                GameObject dSlot = CreateCozyPanel($"DisplayTraySlot_{i + 1}", trayGrid.transform, cozySimpleWoodSprite, new Color(0.46f, 0.31f, 0.20f, 0.98f), 0.55f);
                 Button btn = dSlot.AddComponent<Button>();
                 btn.targetGraphic = dSlot.GetComponent<Image>();
                 AttachButtonHoverEffect(dSlot, 1.04f, 0.95f);
 
                 GameObject art = new GameObject("TrayArt", typeof(RectTransform), typeof(Image));
                 art.transform.SetParent(dSlot.transform, false);
-                SetBox(art.GetComponent<RectTransform>(), new Vector2(-78f, 0f), new Vector2(126f, 126f));
+                SetBox(art.GetComponent<RectTransform>(), new Vector2(-80f, 0f), new Vector2(124f, 124f));
                 Image artImg = art.GetComponent<Image>();
                 artImg.sprite = trayBaseSpr;
                 artImg.preserveAspect = true;
@@ -1131,11 +1135,11 @@ namespace CookingSystem.EditorTools
                 badgeImg.preserveAspect = true;
                 badgeImg.raycastTarget = false;
 
-                TMP_Text dName = CreateText("DishName", dSlot.transform, $"Dish {i + 1}", 23f, 13f, FontStyles.Bold, new Color(0.18f, 0.10f, 0.05f, 1f), TextAlignmentOptions.Center);
-                SetBox(dName.rectTransform, new Vector2(68f, 16f), new Vector2(158f, 56f));
+                TMP_Text dName = CreateText("DishName", dSlot.transform, $"Dish {i + 1}", 23f, 15f, FontStyles.Bold, new Color(1f, 0.96f, 0.86f, 1f), TextAlignmentOptions.Center);
+                SetBox(dName.rectTransform, new Vector2(68f, 20f), new Vector2(158f, 58f));
 
-                TMP_Text dHint = CreateText("ScoopHint", dSlot.transform, "Tap to Scoop", 16f, 10f, FontStyles.Bold, new Color(0.12f, 0.42f, 0.20f, 1f), TextAlignmentOptions.Center);
-                SetBox(dHint.rectTransform, new Vector2(68f, -42f), new Vector2(158f, 30f));
+                TMP_Text dHint = CreateText("ScoopHint", dSlot.transform, "Tap to Scoop", 17f, 13f, FontStyles.Bold, new Color(0.56f, 0.98f, 0.68f, 1f), TextAlignmentOptions.Center);
+                SetBox(dHint.rectTransform, new Vector2(68f, -40f), new Vector2(158f, 32f));
 
                 SerializedProperty el = dispProp.GetArrayElementAtIndex(i);
                 el.FindPropertyRelative("scoopButton").objectReferenceValue = btn;
@@ -1151,83 +1155,128 @@ namespace CookingSystem.EditorTools
             ServingTrayAssemblyStation trayStation = BuildServingTrayAssembly(trayZone.transform, dragOverlayLayer);
             so.FindProperty("servingTrayAssembly").objectReferenceValue = trayStation;
 
-            // RIGHT: DRINK DISPENSER (WITH 2D KITCHEN COFFEE MACHINE & ANIMATED POURS!)
+            // RIGHT: INTERACTIVE VISUAL BEVERAGE DISPENSER COUNTER (Real 2D Kitchen Appliances!)
             GameObject drinkZone = CreateCozyPanel("Zone_ServingDrinkDispenser", counterArea.transform, cozyWoodContainerSprite, Color.white, 0.55f);
             SetBox(drinkZone.GetComponent<RectTransform>(), new Vector2(672f, 0f), new Vector2(456f, 456f));
 
-            TMP_Text drinkTitle = CreateText("DrinkTitle", drinkZone.transform, "INUMIN (DRINKS)", 21f, 13f, FontStyles.Bold, new Color(0.55f, 0.88f, 1f, 1f), TextAlignmentOptions.Center);
-            SetBox(drinkTitle.rectTransform, new Vector2(0f, 198f), new Vector2(310f, 34f));
+            TMP_Text drinkTitle = CreateText("DrinkTitle", drinkZone.transform, "INUMIN (TAP DISPENSER)", 20f, 14f, FontStyles.Bold, new Color(0.55f, 0.88f, 1f, 1f), TextAlignmentOptions.Center);
+            SetBox(drinkTitle.rectTransform, new Vector2(0f, 198f), new Vector2(420f, 34f));
 
-            if (juiceDispenserMachineSprite != null)
-            {
-                GameObject dispDecor = new GameObject("JuiceDispenserDecor", typeof(RectTransform), typeof(Image));
-                dispDecor.transform.SetParent(drinkZone.transform, false);
-                SetBox(dispDecor.GetComponent<RectTransform>(), new Vector2(-180f, 196f), new Vector2(46f, 46f));
-                Image ddImg = dispDecor.GetComponent<Image>();
-                ddImg.sprite = juiceDispenserMachineSprite;
-                ddImg.preserveAspect = true;
-                ddImg.raycastTarget = false;
-            }
-            if (waterGlassSprite != null)
-            {
-                GameObject cupDecor = new GameObject("DrinkCupDecor", typeof(RectTransform), typeof(Image));
-                cupDecor.transform.SetParent(drinkZone.transform, false);
-                SetBox(cupDecor.GetComponent<RectTransform>(), new Vector2(180f, 196f), new Vector2(42f, 44f));
-                Image cdImg = cupDecor.GetComponent<Image>();
-                cdImg.sprite = waterGlassSprite;
-                cdImg.preserveAspect = true;
-                cdImg.raycastTarget = false;
-            }
+            // Warm Dark Karinderya Beverage Countertop Shelf behind appliances
+            GameObject drinkShelf = CreatePanel("DrinkCounterShelf", drinkZone.transform, new Color(0.16f, 0.11f, 0.08f, 0.90f));
+            SetBox(drinkShelf.GetComponent<RectTransform>(), new Vector2(0f, 12f), new Vector2(416f, 296f));
+            drinkShelf.GetComponent<Image>().raycastTarget = false;
 
-            // KAPE (Coffee) Dispenser Button — Official 2D Kitchen Coffee.png + Dispensing.png Pour Anim!
-            Button kapeBtn = CreateButton("KapeDispenserButton", drinkZone.transform, "KAPE (Coffee)\nTap to Pour", new Vector2(0f, 108f), new Vector2(400f, 100f), new Color(0.56f, 0.34f, 0.20f, 1f), out _);
-            GameObject kapeIco = new GameObject("KapeIcon", typeof(RectTransform), typeof(Image));
-            kapeIco.transform.SetParent(kapeBtn.transform, false);
-            SetBox(kapeIco.GetComponent<RectTransform>(), new Vector2(-150f, 0f), new Vector2(72f, 82f));
-            kapeIco.GetComponent<Image>().sprite = coffeeMachineSprite != null ? coffeeMachineSprite : kapeSprite;
-            kapeIco.GetComponent<Image>().preserveAspect = true;
-            kapeIco.GetComponent<Image>().raycastTarget = false;
-            UISpriteSheetAnimator kapePourAnim = CreateSpriteAnimator("KapePourAnim", kapeBtn.transform, "Assets/2D Kitchen/Coffee Dispenser/Dispensing.png", new Vector2(150f, 0f), new Vector2(68f, 86f), 8f);
-            so.FindProperty("kapeDispenserButton").objectReferenceValue = kapeBtn;
-            so.FindProperty("kapePourAnimator").objectReferenceValue = kapePourAnim;
+            GameObject shelfTrim = CreatePanel("DrinkShelfCounterTrim", drinkShelf.transform, new Color(0.32f, 0.21f, 0.14f, 1f));
+            SetBox(shelfTrim.GetComponent<RectTransform>(), new Vector2(0f, -108f), new Vector2(416f, 18f));
+            shelfTrim.GetComponent<Image>().raycastTarget = false;
 
-            GameObject kapeBadge = CreateCozyPanel("KapeFeaturedBadge", kapeBtn.transform, cozyLabelYellowSprite, Color.white, 0.5f);
-            SetBox(kapeBadge.GetComponent<RectTransform>(), new Vector2(124f, 38f), new Vector2(142f, 26f));
-            TMP_Text kbTxt = CreateText("BadgeTxt", kapeBadge.transform, "ALMUSAL HIT!", 14f, 10f, FontStyles.Bold, new Color(0.22f, 0.12f, 0.04f, 1f), TextAlignmentOptions.Center);
+            // 1. LEFT APPLIANCE: Interactive Coffee Machine (Coffee.png + live Dispensing.png pour!)
+            GameObject kapeGo = CreatePanel("KapeDispenserButton", drinkZone.transform, new Color(1f, 1f, 1f, 0.01f));
+            SetBox(kapeGo.GetComponent<RectTransform>(), new Vector2(-138f, 14f), new Vector2(136f, 286f));
+            Button kapeBtn = kapeGo.AddComponent<Button>();
+            kapeBtn.targetGraphic = kapeGo.GetComponent<Image>();
+            kapeBtn.transition = Selectable.Transition.None;
+            AttachButtonHoverEffect(kapeGo, 1.06f, 0.94f);
+
+            GameObject kapeIdleGo = new GameObject("KapeMachineVisual", typeof(RectTransform), typeof(Image));
+            kapeIdleGo.transform.SetParent(kapeGo.transform, false);
+            SetBox(kapeIdleGo.GetComponent<RectTransform>(), new Vector2(0f, 14f), new Vector2(130f, 196f));
+            Image kapeIdleImg = kapeIdleGo.GetComponent<Image>();
+            kapeIdleImg.sprite = coffeeMachineSprite != null ? coffeeMachineSprite : kapeSprite;
+            kapeIdleImg.preserveAspect = true;
+            kapeIdleImg.raycastTarget = false;
+
+            UISpriteSheetAnimator kapePourAnim = CreateSpriteAnimator("KapePourAnim", kapeGo.transform, "Assets/2D Kitchen/Coffee Dispenser/Dispensing.png", new Vector2(0f, 12f), new Vector2(126f, 186f), 8f);
+
+            GameObject kapeLabelTag = CreateCozyPanel("KapeLabelTag", kapeGo.transform, cozySimpleWoodSprite, new Color(0.36f, 0.20f, 0.11f, 0.98f), 0.55f);
+            SetBox(kapeLabelTag.GetComponent<RectTransform>(), new Vector2(0f, -114f), new Vector2(126f, 38f));
+            kapeLabelTag.GetComponent<Image>().raycastTarget = false;
+            TMP_Text kapeLbl = CreateText("KapeTagText", kapeLabelTag.transform, "KAPE", 19f, 14f, FontStyles.Bold, new Color(1f, 0.94f, 0.80f, 1f), TextAlignmentOptions.Center);
+            StretchFull(kapeLbl.rectTransform);
+
+            GameObject kapeBadge = CreateCozyPanel("KapeFeaturedBadge", kapeGo.transform, cozyLabelYellowSprite, Color.white, 0.5f);
+            SetBox(kapeBadge.GetComponent<RectTransform>(), new Vector2(0f, 128f), new Vector2(128f, 28f));
+            kapeBadge.GetComponent<Image>().raycastTarget = false;
+            TMP_Text kbTxt = CreateText("BadgeTxt", kapeBadge.transform, "ALMUSAL!", 15f, 12f, FontStyles.Bold, new Color(0.22f, 0.12f, 0.04f, 1f), TextAlignmentOptions.Center);
             StretchFull(kbTxt.rectTransform);
+
+            so.FindProperty("kapeDispenserButton").objectReferenceValue = kapeBtn;
+            so.FindProperty("kapeIdleVisual").objectReferenceValue = kapeIdleGo;
+            so.FindProperty("kapePourAnimator").objectReferenceValue = kapePourAnim;
             so.FindProperty("kapeFeaturedBadge").objectReferenceValue = kapeBadge;
 
-            Button kalamansiBtn = CreateButton("KalamansiDispenserButton", drinkZone.transform, "Kalamansi Juice\nTap to Pour", new Vector2(0f, -6f), new Vector2(400f, 92f), new Color(0.26f, 0.64f, 0.34f, 1f), out _);
-            if (kalamansiCupSprite != null)
+            // 2. RIGHT APPLIANCE: Official Twin Pink (Berry) + Green (Kalamansi) Juice Dispenser Machine!
+            if (juiceDispenserMachineSprite != null)
             {
-                GameObject calIco = new GameObject("CalIcon", typeof(RectTransform), typeof(Image));
-                calIco.transform.SetParent(kalamansiBtn.transform, false);
-                SetBox(calIco.GetComponent<RectTransform>(), new Vector2(-150f, 0f), new Vector2(66f, 76f));
-                calIco.GetComponent<Image>().sprite = kalamansiCupSprite;
-                calIco.GetComponent<Image>().preserveAspect = true;
-                calIco.GetComponent<Image>().raycastTarget = false;
+                GameObject twinDispGo = new GameObject("TwinJuiceDispenserMachine", typeof(RectTransform), typeof(Image));
+                twinDispGo.transform.SetParent(drinkZone.transform, false);
+                SetBox(twinDispGo.GetComponent<RectTransform>(), new Vector2(72f, 52f), new Vector2(266f, 224f));
+                Image twinImg = twinDispGo.GetComponent<Image>();
+                twinImg.sprite = juiceDispenserMachineSprite;
+                twinImg.preserveAspect = true;
+                twinImg.raycastTarget = false;
             }
-            UISpriteSheetAnimator calPourAnim = CreateSpriteAnimator("KalamansiPourAnim", kalamansiBtn.transform, "Assets/2D Kitchen/Sprite Sheet/Calamansi.png", new Vector2(150f, 0f), new Vector2(64f, 78f), 8f);
-            so.FindProperty("kalamansiDispenserButton").objectReferenceValue = kalamansiBtn;
-            so.FindProperty("kalamansiPourAnimator").objectReferenceValue = calPourAnim;
 
-            Button berryBtn = CreateButton("BerryDispenserButton", drinkZone.transform, "Berry Juice\nTap to Pour", new Vector2(0f, -110f), new Vector2(400f, 92f), new Color(0.80f, 0.28f, 0.48f, 1f), out _);
-            if (berryCupSprite != null)
-            {
-                GameObject berIco = new GameObject("BerryIcon", typeof(RectTransform), typeof(Image));
-                berIco.transform.SetParent(berryBtn.transform, false);
-                SetBox(berIco.GetComponent<RectTransform>(), new Vector2(-150f, 0f), new Vector2(66f, 76f));
-                berIco.GetComponent<Image>().sprite = berryCupSprite;
-                berIco.GetComponent<Image>().preserveAspect = true;
-                berIco.GetComponent<Image>().raycastTarget = false;
-            }
-            UISpriteSheetAnimator berPourAnim = CreateSpriteAnimator("BerryPourAnim", berryBtn.transform, "Assets/2D Kitchen/Sprite Sheet/berry.png", new Vector2(150f, 0f), new Vector2(64f, 78f), 8f);
+            // 2A. BERRY (Left Pink Tank + Live Pouring Cup Spout!)
+            GameObject berryGo = CreatePanel("BerryDispenserButton", drinkZone.transform, new Color(1f, 1f, 1f, 0.01f));
+            SetBox(berryGo.GetComponent<RectTransform>(), new Vector2(6f, 14f), new Vector2(130f, 286f));
+            Button berryBtn = berryGo.AddComponent<Button>();
+            berryBtn.targetGraphic = berryGo.GetComponent<Image>();
+            berryBtn.transition = Selectable.Transition.None;
+            AttachButtonHoverEffect(berryGo, 1.06f, 0.94f);
+
+            GameObject berryIdleGo = new GameObject("BerryCupIdleVisual", typeof(RectTransform), typeof(Image));
+            berryIdleGo.transform.SetParent(berryGo.transform, false);
+            SetBox(berryIdleGo.GetComponent<RectTransform>(), new Vector2(0f, -58f), new Vector2(68f, 76f));
+            Image berryIdleImg = berryIdleGo.GetComponent<Image>();
+            berryIdleImg.sprite = berryCupSprite != null ? berryCupSprite : waterGlassSprite;
+            berryIdleImg.preserveAspect = true;
+            berryIdleImg.raycastTarget = false;
+
+            UISpriteSheetAnimator berPourAnim = CreateSpriteAnimator("BerryPourAnim", berryGo.transform, "Assets/2D Kitchen/Sprite Sheet/berry.png", new Vector2(0f, -22f), new Vector2(114f, 152f), 8f);
+
+            GameObject berryTag = CreateCozyPanel("BerryLabelTag", berryGo.transform, cozySimpleWoodSprite, new Color(0.76f, 0.22f, 0.44f, 0.98f), 0.55f);
+            SetBox(berryTag.GetComponent<RectTransform>(), new Vector2(0f, -114f), new Vector2(124f, 38f));
+            berryTag.GetComponent<Image>().raycastTarget = false;
+            TMP_Text berryLbl = CreateText("BerryTagText", berryTag.transform, "BERRY", 19f, 14f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center);
+            StretchFull(berryLbl.rectTransform);
+
             so.FindProperty("berryDispenserButton").objectReferenceValue = berryBtn;
+            so.FindProperty("berryIdleVisual").objectReferenceValue = berryIdleGo;
             so.FindProperty("berryPourAnimator").objectReferenceValue = berPourAnim;
+
+            // 2B. KALAMANSI (Right Green Tank + Live Pouring Cup Spout!)
+            GameObject calGo = CreatePanel("KalamansiDispenserButton", drinkZone.transform, new Color(1f, 1f, 1f, 0.01f));
+            SetBox(calGo.GetComponent<RectTransform>(), new Vector2(140f, 14f), new Vector2(130f, 286f));
+            Button kalamansiBtn = calGo.AddComponent<Button>();
+            kalamansiBtn.targetGraphic = calGo.GetComponent<Image>();
+            kalamansiBtn.transition = Selectable.Transition.None;
+            AttachButtonHoverEffect(calGo, 1.06f, 0.94f);
+
+            GameObject calIdleGo = new GameObject("KalamansiCupIdleVisual", typeof(RectTransform), typeof(Image));
+            calIdleGo.transform.SetParent(calGo.transform, false);
+            SetBox(calIdleGo.GetComponent<RectTransform>(), new Vector2(0f, -58f), new Vector2(68f, 76f));
+            Image calIdleImg = calIdleGo.GetComponent<Image>();
+            calIdleImg.sprite = kalamansiCupSprite != null ? kalamansiCupSprite : waterGlassSprite;
+            calIdleImg.preserveAspect = true;
+            calIdleImg.raycastTarget = false;
+
+            UISpriteSheetAnimator calPourAnim = CreateSpriteAnimator("KalamansiPourAnim", calGo.transform, "Assets/2D Kitchen/Sprite Sheet/Calamansi.png", new Vector2(0f, -22f), new Vector2(114f, 152f), 8f);
+
+            GameObject calTag = CreateCozyPanel("KalamansiLabelTag", calGo.transform, cozySimpleWoodSprite, new Color(0.16f, 0.54f, 0.28f, 0.98f), 0.55f);
+            SetBox(calTag.GetComponent<RectTransform>(), new Vector2(0f, -114f), new Vector2(126f, 38f));
+            calTag.GetComponent<Image>().raycastTarget = false;
+            TMP_Text calLbl = CreateText("KalamansiTagText", calTag.transform, "KALAMANSI", 17f, 13f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center);
+            StretchFull(calLbl.rectTransform);
+
+            so.FindProperty("kalamansiDispenserButton").objectReferenceValue = kalamansiBtn;
+            so.FindProperty("kalamansiIdleVisual").objectReferenceValue = calIdleGo;
+            so.FindProperty("kalamansiPourAnimator").objectReferenceValue = calPourAnim;
 
             // Live Drink Pour Progress Bar (reflects Quick-Pour Dispenser upgrade!)
             GameObject pourTrack = CreatePanel("DrinkPourTrack", drinkZone.transform, new Color(0.20f, 0.16f, 0.14f, 1f));
-            SetBox(pourTrack.GetComponent<RectTransform>(), new Vector2(0f, -182f), new Vector2(396f, 26f));
+            SetBox(pourTrack.GetComponent<RectTransform>(), new Vector2(0f, -180f), new Vector2(404f, 34f));
             GameObject pourFillGo = CreatePanel("DrinkPourFill", pourTrack.transform, new Color(0.26f, 0.78f, 0.96f, 1f));
             StretchFull(pourFillGo.GetComponent<RectTransform>());
             Image pourFill = pourFillGo.GetComponent<Image>();
@@ -1237,7 +1286,7 @@ namespace CookingSystem.EditorTools
             pourFill.fillAmount = 0f;
             so.FindProperty("drinkPourProgressFill").objectReferenceValue = pourFill;
 
-            TMP_Text pourStatus = CreateText("DrinkPourStatusText", pourTrack.transform, "Tap a Drink to Pour", 16f, 10f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center);
+            TMP_Text pourStatus = CreateText("DrinkPourStatusText", pourTrack.transform, "Tap a Dispenser to Pour", 18f, 13f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center);
             StretchFull(pourStatus.rectTransform);
             so.FindProperty("drinkPourStatusText").objectReferenceValue = pourStatus;
 
@@ -1334,10 +1383,14 @@ namespace CookingSystem.EditorTools
             SetBox(summary.rectTransform, new Vector2(0f, -118f), new Vector2(560f, 52f));
             so.FindProperty("traySummaryText").objectReferenceValue = summary;
 
-            Button grabPlateBtn = CreateButton("GrabPlateButton", parent, "+ Kunin ang Plato (Plate)", new Vector2(-132f, -182f), new Vector2(280f, 58f), new Color(0.24f, 0.62f, 0.88f, 1f), out _);
+            Button grabPlateBtn = CreateButton("GrabPlateButton", parent, "+ Grab Plate (Plato)", new Vector2(-132f, -182f), new Vector2(286f, 58f), new Color(0.24f, 0.62f, 0.88f, 1f), out TMP_Text grabLbl);
+            grabLbl.fontSizeMax = 20f;
+            grabLbl.textWrappingMode = TextWrappingModes.NoWrap;
             so.FindProperty("grabPlateButton").objectReferenceValue = grabPlateBtn;
 
-            Button clearBtn = CreateButton("ClearTrayButton", parent, "Clear Tray", new Vector2(154f, -182f), new Vector2(240f, 58f), new Color(0.76f, 0.28f, 0.24f, 1f), out TMP_Text clearLbl);
+            Button clearBtn = CreateButton("ClearTrayButton", parent, "Clear Tray", new Vector2(156f, -182f), new Vector2(238f, 58f), new Color(0.76f, 0.28f, 0.24f, 1f), out TMP_Text clearLbl);
+            clearLbl.fontSizeMax = 20f;
+            clearLbl.textWrappingMode = TextWrappingModes.NoWrap;
             if (trashClosedSprite != null)
             {
                 GameObject trashIco = new GameObject("TrashCanIcon", typeof(RectTransform), typeof(Image));
@@ -1385,22 +1438,33 @@ namespace CookingSystem.EditorTools
             StretchFull(content.GetComponent<RectTransform>());
             so.FindProperty("customerContentRoot").objectReferenceValue = content;
 
-            // Left: Half-Body Portrait
+            // Left: Half-Body Portrait + Name + Compact Patience Seconds Pill
             GameObject portGo = new GameObject("PortraitImage", typeof(RectTransform), typeof(Image));
             portGo.transform.SetParent(content.transform, false);
-            SetBox(portGo.GetComponent<RectTransform>(), new Vector2(-148f, 8f), new Vector2(210f, 240f));
+            SetBox(portGo.GetComponent<RectTransform>(), new Vector2(-172f, 22f), new Vector2(194f, 232f));
             Image portImg = portGo.GetComponent<Image>();
             portImg.preserveAspect = true;
             portImg.raycastTarget = false;
             so.FindProperty("portraitImage").objectReferenceValue = portImg;
 
-            TMP_Text nameTxt = CreateText("CustomerName", content.transform, $"Suki #{index}", 20f, 12f, FontStyles.Bold, new Color(1f, 0.90f, 0.62f, 1f), TextAlignmentOptions.Center);
-            SetBox(nameTxt.rectTransform, new Vector2(-148f, -130f), new Vector2(210f, 32f));
+            TMP_Text nameTxt = CreateText("CustomerName", content.transform, $"Suki #{index}", 20f, 13f, FontStyles.Bold, new Color(1f, 0.90f, 0.62f, 1f), TextAlignmentOptions.Center);
+            SetBox(nameTxt.rectTransform, new Vector2(-172f, -108f), new Vector2(198f, 30f));
             so.FindProperty("customerNameText").objectReferenceValue = nameTxt;
 
-            // Right: Order Bubble (Official 2D Kitchen Customer Order list.png + Dish/Drink Icons!)
+            GameObject pSecPill = CreatePanel("PatienceSecondsPill", content.transform, new Color(0.11f, 0.08f, 0.06f, 0.92f));
+            SetBox(pSecPill.GetComponent<RectTransform>(), new Vector2(-172f, -138f), new Vector2(138f, 26f));
+            TMP_Text pTxt = CreateText("PatienceText", pSecPill.transform, "75s", 16f, 12f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center);
+            pTxt.fontSizeMax = 16f;
+            pTxt.fontSizeMin = 11f;
+            StretchFull(pTxt.rectTransform);
+            so.FindProperty("patienceText").objectReferenceValue = pTxt;
+
+            // Right: Remade Customer Order Card (Assets/2D Kitchen/Customer Order.png — 3 Structured Rows + Checkmarks + Vertical Patience Bar!)
+            Sprite roundedUi = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            Sprite knobUi = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+
             GameObject bubble = CreatePanel("OrderBubble", content.transform, Color.white);
-            SetBox(bubble.GetComponent<RectTransform>(), new Vector2(110f, 22f), new Vector2(296f, 214f));
+            SetBox(bubble.GetComponent<RectTransform>(), new Vector2(96f, 4f), new Vector2(338f, 298f));
             Image bubbleImg = bubble.GetComponent<Image>();
             if (orderBubbleSprite != null)
             {
@@ -1410,67 +1474,190 @@ namespace CookingSystem.EditorTools
             }
             else
             {
-                bubbleImg.color = new Color(0.98f, 0.96f, 0.91f, 0.98f);
+                bubbleImg.color = new Color(0.98f, 0.97f, 0.94f, 0.99f);
             }
             bubbleImg.raycastTarget = false;
 
-            TMP_Text orderHead = CreateText("OrderHeading", bubble.transform, "ORDER:", 15f, 10f, FontStyles.Bold, new Color(0.55f, 0.34f, 0.16f, 1f), TextAlignmentOptions.Center);
-            SetBox(orderHead.rectTransform, new Vector2(6f, 84f), new Vector2(240f, 22f));
-
-            // Mini Dish Icons (left column inside order card)
-            SerializedProperty orderIconsProp = so.FindProperty("orderDishIcons");
-            orderIconsProp.arraySize = 2;
-            for (int d = 0; d < 2; d++)
-            {
-                GameObject oiGo = new GameObject($"OrderDishIcon_{d + 1}", typeof(RectTransform), typeof(Image));
-                oiGo.transform.SetParent(bubble.transform, false);
-                SetBox(oiGo.GetComponent<RectTransform>(), new Vector2(-84f, d == 0 ? 40f : -12f), new Vector2(66f, 46f));
-                Image oiImg = oiGo.GetComponent<Image>();
-                oiImg.preserveAspect = true;
-                oiImg.raycastTarget = false;
-                oiGo.SetActive(false);
-                orderIconsProp.GetArrayElementAtIndex(d).objectReferenceValue = oiImg;
-            }
-
-            TMP_Text dishesTxt = CreateText("OrderDishes", bubble.transform, "Sinangag\n+ Longganisa", 22f, 12f, FontStyles.Bold, new Color(0.16f, 0.10f, 0.06f, 1f), TextAlignmentOptions.Left);
-            SetBox(dishesTxt.rectTransform, new Vector2(36f, 14f), new Vector2(174f, 104f));
-            so.FindProperty("orderDishesText").objectReferenceValue = dishesTxt;
-
-            GameObject odIcoGo = new GameObject("OrderDrinkIcon", typeof(RectTransform), typeof(Image));
-            odIcoGo.transform.SetParent(bubble.transform, false);
-            SetBox(odIcoGo.GetComponent<RectTransform>(), new Vector2(-84f, -68f), new Vector2(46f, 46f));
-            Image odIcoImg = odIcoGo.GetComponent<Image>();
-            odIcoImg.preserveAspect = true;
-            odIcoImg.raycastTarget = false;
-            odIcoGo.SetActive(false);
-            so.FindProperty("orderDrinkIcon").objectReferenceValue = odIcoImg;
             so.FindProperty("kapeOrderSprite").objectReferenceValue = kapeSprite;
             so.FindProperty("kalamansiOrderSprite").objectReferenceValue = kalamansiCupSprite;
             so.FindProperty("berryOrderSprite").objectReferenceValue = berryCupSprite;
 
-            TMP_Text drinkTxt = CreateText("OrderDrink", bubble.transform, "+ Kape (Coffee)", 19f, 11f, FontStyles.Bold, new Color(0.52f, 0.24f, 0.12f, 1f), TextAlignmentOptions.Left);
-            SetBox(drinkTxt.rectTransform, new Vector2(36f, -68f), new Vector2(174f, 44f));
-            so.FindProperty("orderDrinkText").objectReferenceValue = drinkTxt;
+            // Exact normalized anchors measured directly from Customer Order.png (Customer Order_0: 415x438)
+            Vector2[] rowYBounds =
+            {
+                new Vector2(0.646f, 0.934f), // Row 0 (Top)
+                new Vector2(0.361f, 0.614f), // Row 1 (Middle)
+                new Vector2(0.078f, 0.329f)  // Row 2 (Bottom)
+            };
+            Vector2[] iconXBounds =
+            {
+                new Vector2(0.156f, 0.394f), // Row 0 square icon frame
+                new Vector2(0.156f, 0.356f), // Row 1 square icon frame
+                new Vector2(0.156f, 0.356f)  // Row 2 square icon frame
+            };
+            Vector2[] textXBounds =
+            {
+                new Vector2(0.415f, 0.728f),
+                new Vector2(0.378f, 0.728f),
+                new Vector2(0.378f, 0.728f)
+            };
+            Vector2[] circleYBounds =
+            {
+                new Vector2(0.746f, 0.831f),
+                new Vector2(0.445f, 0.530f),
+                new Vector2(0.162f, 0.247f)
+            };
 
-            // Patience Bar (bottom right)
-            GameObject pTrack = CreatePanel("PatienceTrack", content.transform, new Color(0.12f, 0.10f, 0.09f, 1f));
-            SetBox(pTrack.GetComponent<RectTransform>(), new Vector2(110f, -122f), new Vector2(290f, 28f));
-            GameObject pFillGo = CreatePanel("PatienceFill", pTrack.transform, new Color(0.22f, 0.80f, 0.44f, 1f));
+            SerializedProperty rowsProp = so.FindProperty("orderRows");
+            rowsProp.arraySize = 3;
+            for (int r = 0; r < 3; r++)
+            {
+                // Clean white mask covering unused dashed rows (matches 2-item right card in reference!)
+                GameObject maskGo = CreatePanel($"OrderRowMask_{r + 1}", bubble.transform, Color.white);
+                RectTransform maskRt = maskGo.GetComponent<RectTransform>();
+                maskRt.anchorMin = new Vector2(0.118f, rowYBounds[r].x - 0.012f);
+                maskRt.anchorMax = new Vector2(0.885f, rowYBounds[r].y + 0.012f);
+                maskRt.offsetMin = Vector2.zero;
+                maskRt.offsetMax = Vector2.zero;
+                maskGo.GetComponent<Image>().raycastTarget = false;
+                maskGo.SetActive(false);
+
+                // Active Row Container
+                GameObject rowGo = new GameObject($"OrderRow_{r + 1}", typeof(RectTransform));
+                rowGo.transform.SetParent(bubble.transform, false);
+                RectTransform rowRt = rowGo.GetComponent<RectTransform>();
+                rowRt.anchorMin = new Vector2(0f, 0f);
+                rowRt.anchorMax = new Vector2(1f, 1f);
+                rowRt.offsetMin = Vector2.zero;
+                rowRt.offsetMax = Vector2.zero;
+
+                // Subtle color-coded card surface tint inside the dashed frame
+                GameObject tintGo = CreatePanel("RowTint", rowGo.transform, new Color(1f, 0.95f, 0.88f, 0.35f));
+                RectTransform tintRt = tintGo.GetComponent<RectTransform>();
+                tintRt.anchorMin = new Vector2(0.130f, rowYBounds[r].x + 0.008f);
+                tintRt.anchorMax = new Vector2(0.870f, rowYBounds[r].y - 0.008f);
+                tintRt.offsetMin = Vector2.zero;
+                tintRt.offsetMax = Vector2.zero;
+                Image tintImg = tintGo.GetComponent<Image>();
+                if (roundedUi != null) { tintImg.sprite = roundedUi; tintImg.type = Image.Type.Sliced; }
+                tintImg.raycastTarget = false;
+
+                // Item Icon strictly centered inside the rounded white icon box
+                GameObject icoGo = new GameObject("ItemIcon", typeof(RectTransform), typeof(Image));
+                icoGo.transform.SetParent(rowGo.transform, false);
+                RectTransform icoRt = icoGo.GetComponent<RectTransform>();
+                icoRt.anchorMin = new Vector2(iconXBounds[r].x, rowYBounds[r].x + 0.032f);
+                icoRt.anchorMax = new Vector2(iconXBounds[r].y, rowYBounds[r].y - 0.032f);
+                icoRt.offsetMin = new Vector2(5f, 5f);
+                icoRt.offsetMax = new Vector2(-5f, -5f);
+                Image icoImg = icoGo.GetComponent<Image>();
+                icoImg.preserveAspect = true;
+                icoImg.raycastTarget = false;
+
+                float rowH = rowYBounds[r].y - rowYBounds[r].x;
+                // Dish / Drink Title (top band of text column)
+                TMP_Text titleTxt = CreateText("ItemTitle", rowGo.transform, "Sinangag", 18f, 12f, FontStyles.Bold, new Color(0.28f, 0.14f, 0.05f, 1f), TextAlignmentOptions.Left);
+                titleTxt.fontSizeMax = 17f;
+                titleTxt.fontSizeMin = 11f;
+                titleTxt.textWrappingMode = TextWrappingModes.NoWrap;
+                RectTransform tRt = titleTxt.rectTransform;
+                tRt.anchorMin = new Vector2(textXBounds[r].x, rowYBounds[r].x + rowH * 0.56f);
+                tRt.anchorMax = new Vector2(textXBounds[r].y, rowYBounds[r].y - rowH * 0.06f);
+                tRt.offsetMin = Vector2.zero;
+                tRt.offsetMax = Vector2.zero;
+
+                // Subtle Helper Subtitle (middle band of text column)
+                TMP_Text subTxt = CreateText("ItemSubtitle", rowGo.transform, "Garlic Fried Rice", 12f, 9f, FontStyles.Normal, new Color(0.46f, 0.30f, 0.18f, 1f), TextAlignmentOptions.Left);
+                subTxt.fontSizeMax = 12f;
+                subTxt.fontSizeMin = 9f;
+                subTxt.textWrappingMode = TextWrappingModes.NoWrap;
+                RectTransform sRt = subTxt.rectTransform;
+                sRt.anchorMin = new Vector2(textXBounds[r].x, rowYBounds[r].x + rowH * 0.33f);
+                sRt.anchorMax = new Vector2(textXBounds[r].y, rowYBounds[r].x + rowH * 0.57f);
+                sRt.offsetMin = Vector2.zero;
+                sRt.offsetMax = Vector2.zero;
+
+                // Color-Coded Category Pill Badge (PAN / POT / RICE / COFFEE / DRINK)
+                GameObject pillGo = CreatePanel("CategoryPill", rowGo.transform, new Color(0.90f, 0.36f, 0.08f, 1f));
+                RectTransform pRt = pillGo.GetComponent<RectTransform>();
+                pRt.anchorMin = new Vector2(textXBounds[r].x, rowYBounds[r].x + rowH * 0.08f);
+                pRt.anchorMax = new Vector2(Mathf.Lerp(textXBounds[r].x, textXBounds[r].y, 0.72f), rowYBounds[r].x + rowH * 0.31f);
+                pRt.offsetMin = Vector2.zero;
+                pRt.offsetMax = Vector2.zero;
+                Image pillImg = pillGo.GetComponent<Image>();
+                if (roundedUi != null) { pillImg.sprite = roundedUi; pillImg.type = Image.Type.Sliced; }
+                pillImg.raycastTarget = false;
+
+                TMP_Text pillTxt = CreateText("CategoryLabel", pillGo.transform, "PAN", 11f, 8f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center);
+                pillTxt.fontSizeMax = 11f;
+                pillTxt.fontSizeMin = 8f;
+                pillTxt.textWrappingMode = TextWrappingModes.NoWrap;
+                StretchFull(pillTxt.rectTransform);
+
+                // Live Checkmark Circle Overlay (snapped directly over Customer Order.png's right circle!)
+                GameObject chkBgGo = CreatePanel("CheckCircleBg", rowGo.transform, new Color(0.86f, 0.90f, 0.94f, 0.01f));
+                RectTransform cbRt = chkBgGo.GetComponent<RectTransform>();
+                cbRt.anchorMin = new Vector2(0.742f, circleYBounds[r].x);
+                cbRt.anchorMax = new Vector2(0.846f, circleYBounds[r].y);
+                cbRt.offsetMin = Vector2.zero;
+                cbRt.offsetMax = Vector2.zero;
+                Image chkBgImg = chkBgGo.GetComponent<Image>();
+                if (knobUi != null) chkBgImg.sprite = knobUi;
+                chkBgImg.preserveAspect = true;
+                chkBgImg.raycastTarget = false;
+
+                GameObject chkIcoGo = new GameObject("CheckMarkIcon", typeof(RectTransform), typeof(Image));
+                chkIcoGo.transform.SetParent(chkBgGo.transform, false);
+                RectTransform ciRt = chkIcoGo.GetComponent<RectTransform>();
+                ciRt.anchorMin = new Vector2(0.18f, 0.18f);
+                ciRt.anchorMax = new Vector2(0.82f, 0.82f);
+                ciRt.offsetMin = Vector2.zero;
+                ciRt.offsetMax = Vector2.zero;
+                Image chkIcoImg = chkIcoGo.GetComponent<Image>();
+                chkIcoImg.sprite = checkSprite;
+                chkIcoImg.color = Color.white;
+                chkIcoImg.preserveAspect = true;
+                chkIcoImg.raycastTarget = false;
+                chkIcoImg.enabled = false;
+
+                SerializedProperty rowEl = rowsProp.GetArrayElementAtIndex(r);
+                rowEl.FindPropertyRelative("rowRoot").objectReferenceValue = rowGo;
+                rowEl.FindPropertyRelative("emptyMask").objectReferenceValue = maskGo;
+                rowEl.FindPropertyRelative("rowCardTint").objectReferenceValue = tintImg;
+                rowEl.FindPropertyRelative("itemIcon").objectReferenceValue = icoImg;
+                rowEl.FindPropertyRelative("titleText").objectReferenceValue = titleTxt;
+                rowEl.FindPropertyRelative("subtitleText").objectReferenceValue = subTxt;
+                rowEl.FindPropertyRelative("categoryPillBg").objectReferenceValue = pillImg;
+                rowEl.FindPropertyRelative("categoryPillText").objectReferenceValue = pillTxt;
+                rowEl.FindPropertyRelative("checkCircleBg").objectReferenceValue = chkBgImg;
+                rowEl.FindPropertyRelative("checkMarkIcon").objectReferenceValue = chkIcoImg;
+            }
+
+            // Vertical Patience Bar cleanly aligned over Customer Order.png's right edge strip!
+            GameObject pTrack = CreatePanel("PatienceVerticalTrack", bubble.transform, new Color(0.89f, 0.90f, 0.92f, 1f));
+            RectTransform ptRt = pTrack.GetComponent<RectTransform>();
+            ptRt.anchorMin = new Vector2(0.908f, 0.080f);
+            ptRt.anchorMax = new Vector2(0.954f, 0.922f);
+            ptRt.offsetMin = Vector2.zero;
+            ptRt.offsetMax = Vector2.zero;
+            Image ptImg = pTrack.GetComponent<Image>();
+            if (roundedUi != null) { ptImg.sprite = roundedUi; ptImg.type = Image.Type.Sliced; }
+            ptImg.raycastTarget = false;
+
+            GameObject pFillGo = CreatePanel("PatienceVerticalFill", pTrack.transform, new Color(0.22f, 0.80f, 0.44f, 1f));
             StretchFull(pFillGo.GetComponent<RectTransform>());
             Image pFill = pFillGo.GetComponent<Image>();
             pFill.sprite = whitePillSprite;
             pFill.type = Image.Type.Filled;
-            pFill.fillMethod = Image.FillMethod.Horizontal;
+            pFill.fillMethod = Image.FillMethod.Vertical;
+            pFill.fillOrigin = 0; // Bottom-to-top draining bar just like the reference image!
+            pFill.raycastTarget = false;
             so.FindProperty("patienceBarFill").objectReferenceValue = pFill;
 
-            TMP_Text pTxt = CreateText("PatienceText", pTrack.transform, "75s", 17f, 10f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center);
-            StretchFull(pTxt.rectTransform);
-            so.FindProperty("patienceText").objectReferenceValue = pTxt;
-
-            // Satisfaction Emoji Popup
+            // Satisfaction Emoji Popup (over portrait top-left)
             GameObject emoGo = new GameObject("SatisfactionEmoji", typeof(RectTransform), typeof(Image));
             emoGo.transform.SetParent(inner.transform, false);
-            SetBox(emoGo.GetComponent<RectTransform>(), new Vector2(-148f, 90f), new Vector2(96f, 96f));
+            SetBox(emoGo.GetComponent<RectTransform>(), new Vector2(-172f, 92f), new Vector2(92f, 92f));
             Image emoImg = emoGo.GetComponent<Image>();
             emoImg.sprite = happy;
             emoImg.preserveAspect = true;
@@ -1799,6 +1986,10 @@ namespace CookingSystem.EditorTools
             so.FindProperty("kitchenController").objectReferenceValue = kitchenCtrl;
             so.FindProperty("dishwashingSink").objectReferenceValue = kitchenCtrl != null ? kitchenCtrl.GetComponentInChildren<DishwashingSinkStation>(true) : null;
             so.FindProperty("servingController").objectReferenceValue = servingCtrl;
+            Transform kitchenBannerTf = kitchenCtrl != null ? kitchenCtrl.transform.Find("KitchenGuideBanner") : null;
+            Transform servingBannerTf = servingCtrl != null ? servingCtrl.transform.Find("ServingGuideBanner") : null;
+            if (kitchenBannerTf != null) so.FindProperty("kitchenBannerToHide").objectReferenceValue = kitchenBannerTf.gameObject;
+            if (servingBannerTf != null) so.FindProperty("servingBannerToHide").objectReferenceValue = servingBannerTf.gameObject;
 
             // 1. Pulsing Golden Target Highlight Ring (Non-blocking)
             GameObject ringGo = CreatePanel("TutorialHighlightRing", layerGo.transform, new Color(0.99f, 0.85f, 0.22f, 0.28f));
@@ -1852,9 +2043,9 @@ namespace CookingSystem.EditorTools
             so.FindProperty("cursorRoot").objectReferenceValue = cursorGo.GetComponent<RectTransform>();
             so.FindProperty("cursorImage").objectReferenceValue = cursorImg;
 
-            // 5. Small, Clean, High-Contrast Readable Guide Text Box (CozyUI Wooden Banner Frame — cleanly aligned over passive banner band)
+            // 5. Clean, Wide High-Contrast Readable Guide Text Box (replaces passive guide banner while active so ZERO text overlaps!)
             GameObject boxOuter = CreateCozyPanel("TutorialGuideTextBox", layerGo.transform, cozyFrameYellowSprite, new Color(1f, 0.92f, 0.42f, 1f), 0.55f);
-            SetBox(boxOuter.GetComponent<RectTransform>(), new Vector2(0f, 408f), new Vector2(960f, 86f));
+            SetBox(boxOuter.GetComponent<RectTransform>(), new Vector2(0f, 408f), new Vector2(1320f, 84f));
 
             GameObject boxInner = CreateCozyPanel("GuideInnerBg", boxOuter.transform, cozyWoodContainerSprite, Color.white, 0.55f);
             RectTransform biRt = boxInner.GetComponent<RectTransform>();
@@ -1863,13 +2054,13 @@ namespace CookingSystem.EditorTools
             biRt.offsetMin = new Vector2(5f, 5f);
             biRt.offsetMax = new Vector2(-5f, -5f);
 
-            TMP_Text badgeTxt = CreateText("GuideStepBadge", boxInner.transform, "Step 1/6 • Add Ingredients (Timer Paused)", 19f, 12f, FontStyles.Bold, new Color(0.99f, 0.85f, 0.30f, 1f), TextAlignmentOptions.Left);
-            SetBox(badgeTxt.rectTransform, new Vector2(-80f, 22f), new Vector2(740f, 28f));
+            TMP_Text badgeTxt = CreateText("GuideStepBadge", boxInner.transform, "Step 1/6 • Add Ingredients (Timer Paused)", 20f, 14f, FontStyles.Bold, new Color(0.99f, 0.85f, 0.30f, 1f), TextAlignmentOptions.Left);
+            SetBox(badgeTxt.rectTransform, new Vector2(-80f, 20f), new Vector2(1090f, 26f));
 
-            TMP_Text msgTxt = CreateText("GuideMessageText", boxInner.transform, "Tap the glowing Filipino ingredient to add it to your board!", 22f, 13f, FontStyles.Normal, new Color(0.99f, 0.97f, 0.92f, 1f), TextAlignmentOptions.Left);
-            SetBox(msgTxt.rectTransform, new Vector2(-80f, -14f), new Vector2(740f, 44f));
+            TMP_Text msgTxt = CreateText("GuideMessageText", boxInner.transform, "Tap the glowing Filipino ingredient to add it to your board!", 22f, 15f, FontStyles.Normal, new Color(0.99f, 0.97f, 0.92f, 1f), TextAlignmentOptions.Left);
+            SetBox(msgTxt.rectTransform, new Vector2(-80f, -15f), new Vector2(1090f, 38f));
 
-            Button skipBtn = CreateButton("SkipGuideButton", boxInner.transform, "Skip", new Vector2(396f, 0f), new Vector2(116f, 52f), new Color(0.42f, 0.26f, 0.18f, 1f), out _);
+            Button skipBtn = CreateButton("SkipGuideButton", boxInner.transform, "Skip", new Vector2(566f, 0f), new Vector2(130f, 52f), new Color(0.42f, 0.26f, 0.18f, 1f), out _);
 
             so.FindProperty("guideBoxRoot").objectReferenceValue = boxOuter;
             so.FindProperty("stepBadgeText").objectReferenceValue = badgeTxt;

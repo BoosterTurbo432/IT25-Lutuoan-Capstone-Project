@@ -326,6 +326,7 @@ namespace CookingSystem.KarinderyaMode
             if (currentPhase != KarinderyaPhase.KitchenMode) return;
 
             preparedShiftDishes = cooked != null ? new List<KarinderyaRecipeEntry>(cooked) : new List<KarinderyaRecipeEntry>();
+            EnsurePlainKaninInDisplayTrays();
             kitchenTimeLeftBonusSeconds = Mathf.Max(0f, phaseTimeRemaining);
             kitchenController?.StopKitchenPhase();
 
@@ -348,9 +349,35 @@ namespace CookingSystem.KarinderyaMode
                 List<KarinderyaRecipeEntry> fallback = recipeCatalog.GetRecipesForShift(activeShift);
                 if (fallback.Count > 0) preparedShiftDishes.Add(fallback[0]);
             }
+            EnsurePlainKaninInDisplayTrays();
 
             kitchenTimeLeftBonusSeconds = 0f;
             ShowPhaseTransitionCard(allDishesReady: false);
+        }
+
+        /// <summary>
+        /// Ensures steamed Plain Rice (Kanin) from the Rice Cooker is always stocked in a Bandehado
+        /// display tray during Serving Mode (including Almusal, filling the 4th tray so customers can
+        /// order either Plain Kanin or Sinangag for richer Karinderya dish variety!).
+        /// </summary>
+        private void EnsurePlainKaninInDisplayTrays()
+        {
+            if (preparedShiftDishes == null || recipeCatalog == null) return;
+            for (int i = 0; i < preparedShiftDishes.Count; i++)
+            {
+                if (preparedShiftDishes[i] != null &&
+                    preparedShiftDishes[i].dishName.Equals("Kanin", StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+            }
+
+            KarinderyaRecipeEntry kaninEntry = recipeCatalog.GetById("karinderya_tanghalian_kanin")
+                                               ?? recipeCatalog.GetById("karinderya_hapunan_kanin");
+            if (kaninEntry != null && preparedShiftDishes.Count < 4)
+            {
+                preparedShiftDishes.Add(kaninEntry);
+            }
         }
 
         private void ShowPhaseTransitionCard(bool allDishesReady)
@@ -762,10 +789,10 @@ namespace CookingSystem.KarinderyaMode
                 string shiftName = KarinderyaRecipeCatalog.GetShiftTitle(activeShift);
                 hudPhaseBadgeText.text = currentPhase switch
                 {
-                    KarinderyaPhase.KitchenMode => $"PHASE 1: KITCHEN MODE  •  {shiftName}",
-                    KarinderyaPhase.ServingMode => $"PHASE 2: SERVING MODE  •  {shiftName}",
-                    KarinderyaPhase.PhaseTransition => $"TRANSITION  •  {shiftName}",
-                    KarinderyaPhase.Results => $"SHIFT COMPLETE  •  {shiftName}",
+                    KarinderyaPhase.KitchenMode => $"KITCHEN • {shiftName}",
+                    KarinderyaPhase.ServingMode => $"SERVING • {shiftName}",
+                    KarinderyaPhase.PhaseTransition => $"READY • {shiftName}",
+                    KarinderyaPhase.Results => $"COMPLETE • {shiftName}",
                     _ => "Select Shift to start Preppin & Cooking"
                 };
             }

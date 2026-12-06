@@ -53,6 +53,8 @@ namespace CookingSystem.KarinderyaMode
         [SerializeField] private KarinderyaKitchenController kitchenController;
         [SerializeField] private DishwashingSinkStation dishwashingSink;
         [SerializeField] private KarinderyaServingController servingController;
+        [SerializeField] private GameObject kitchenBannerToHide;
+        [SerializeField] private GameObject servingBannerToHide;
 
         private GuidePhaseMode activeMode = GuidePhaseMode.Inactive;
         private bool isPausedByModal;
@@ -103,6 +105,8 @@ namespace CookingSystem.KarinderyaMode
                 guideBoxRoot.SetActive(true);
                 KarinderyaUIJuice.PopInScale(this, guideBoxRoot.transform, 0.72f, 1.06f, 0.24f);
             }
+            if (kitchenBannerToHide != null) kitchenBannerToHide.SetActive(false);
+            if (servingBannerToHide != null) servingBannerToHide.SetActive(true);
         }
 
         public void BeginServingGuide()
@@ -119,6 +123,8 @@ namespace CookingSystem.KarinderyaMode
                 guideBoxRoot.SetActive(true);
                 KarinderyaUIJuice.PopInScale(this, guideBoxRoot.transform, 0.72f, 1.06f, 0.24f);
             }
+            if (kitchenBannerToHide != null) kitchenBannerToHide.SetActive(true);
+            if (servingBannerToHide != null) servingBannerToHide.SetActive(false);
         }
 
         public void StopGuideSilent()
@@ -584,6 +590,8 @@ namespace CookingSystem.KarinderyaMode
         {
             if (guideBoxRoot != null) guideBoxRoot.SetActive(false);
             if (highlightRingRect != null) highlightRingRect.gameObject.SetActive(false);
+            if (kitchenBannerToHide != null) kitchenBannerToHide.SetActive(true);
+            if (servingBannerToHide != null) servingBannerToHide.SetActive(true);
             SetCursorVisible(false);
         }
 
